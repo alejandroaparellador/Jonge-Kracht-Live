@@ -535,8 +535,8 @@
       100% { transform: translateY(18px); opacity: 0; }
     }
     .tear-anim { animation: tearDrop 0.9s infinite ease-in; }
-    input[type="date"] { color-scheme: dark; }
-    html.light-theme input[type="date"] { color-scheme: light; }
+    input[type="date"], input[type="time"] { color-scheme: dark; }
+    html.light-theme input[type="date"], html.light-theme input[type="time"] { color-scheme: light; }
   </style>
 </head>
 <body class="bg-black text-neutral-100 min-h-screen pb-10">
@@ -644,7 +644,8 @@
               <span class="font-black text-base">JK</span>
             </div>
             <p id="homeNameDisplay" class="mt-2.5 text-sm font-extrabold leading-snug line-clamp-2 break-words text-white drop-shadow">Jonge Kracht JO11-2</p>
-            <div id="homeKitPill" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/40 border border-white/25"></div>
+            <p id="homeStandingDisplay" class="hidden mt-0.5 text-[11px] font-extrabold text-white/95 bg-black/45 border border-white/20 px-2 py-0.5 rounded-full leading-tight"></p>
+            <div id="homeKitPill" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/60 border border-white/35 shadow-xs"></div>
           </div>
 
           <!-- Score & Fase in het midden -->
@@ -665,7 +666,8 @@
               <span class="font-black text-base">TEG</span>
             </div>
             <p id="awayNameDisplay" class="mt-2.5 text-sm font-extrabold leading-snug line-clamp-2 break-words text-white drop-shadow">Tegenstander</p>
-            <div id="awayKitPill" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/40 border border-white/25"></div>
+            <p id="awayStandingDisplay" class="hidden mt-0.5 text-[11px] font-extrabold text-white/95 bg-black/45 border border-white/20 px-2 py-0.5 rounded-full leading-tight"></p>
+            <div id="awayKitPill" class="mt-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/60 border border-white/35 shadow-xs"></div>
           </div>
         </div>
       </div>
@@ -727,22 +729,61 @@
             </div>
           </div>
 
-          <div class="flex gap-2 items-center">
-            <input id="homeInput" type="text" placeholder="Ons team (bv. Jonge Kracht JO11-2)"
-              class="flex-1 text-xs bg-neutral-900 text-white placeholder-neutral-500 border border-neutral-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-red-500" />
-            <label class="cursor-pointer bg-red-950/70 border border-red-800 text-red-300 text-[11px] font-bold px-2.5 py-2 rounded-lg whitespace-nowrap">
-              📷 Logo JK
-              <input type="file" accept="image/*" class="hidden" onchange="uploadLogo('home', event)" />
-            </label>
-          </div>
+          <!-- TEAMS & STAND (VOLGT LINKS / RECHTS VAN THUIS-UIT) -->
+          <div class="flex flex-col gap-2">
+            <!-- Blok Jonge Kracht -->
+            <div id="settingsJkTeamCard" class="order-1 bg-neutral-900/90 border border-red-900/50 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span id="settingsJkSideBadge" class="text-[10px] font-extrabold text-red-400 uppercase">🏠 Thuis (Links) • Ons team</span>
+              </div>
+              <div class="flex gap-2 items-center">
+                <input id="homeInput" type="text" placeholder="Ons team (bv. Jonge Kracht JO11-2)"
+                  class="flex-1 min-w-0 text-xs bg-neutral-950 text-white placeholder-neutral-500 border border-neutral-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-red-500" />
+                <label class="cursor-pointer bg-red-950/70 border border-red-800 text-red-300 text-[11px] font-bold px-2.5 py-2 rounded-lg whitespace-nowrap">
+                  📷 Logo JK
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadLogo('home', event)" />
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="flex items-center gap-1.5 bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1">
+                  <label for="homeRankInput" class="text-[10px] font-bold text-neutral-400 whitespace-nowrap">📊 Positie:</label>
+                  <input id="homeRankInput" type="number" min="1" max="30" placeholder="bv. 3"
+                    class="w-full min-w-0 text-xs font-bold bg-transparent text-white placeholder-neutral-600 focus:outline-none text-right" />
+                </div>
+                <div class="flex items-center gap-1.5 bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1">
+                  <label for="homePointsInput" class="text-[10px] font-bold text-neutral-400 whitespace-nowrap">🏆 Punten:</label>
+                  <input id="homePointsInput" type="number" min="0" max="200" placeholder="bv. 12"
+                    class="w-full min-w-0 text-xs font-bold bg-transparent text-white placeholder-neutral-600 focus:outline-none text-right" />
+                </div>
+              </div>
+            </div>
 
-          <div class="flex gap-2 items-center">
-            <input id="awayInput" type="text" placeholder="Tegenstander (bv. DVOL JO11-5)"
-              class="flex-1 text-xs bg-neutral-900 text-white placeholder-neutral-500 border border-neutral-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-red-500" />
-            <label class="cursor-pointer bg-neutral-900 border border-neutral-700 text-neutral-200 text-[11px] font-bold px-2.5 py-2 rounded-lg whitespace-nowrap">
-              📷 Logo Teg.
-              <input type="file" accept="image/*" class="hidden" onchange="uploadLogo('away', event)" />
-            </label>
+            <!-- Blok Tegenstander -->
+            <div id="settingsOppTeamCard" class="order-2 bg-neutral-900/90 border border-neutral-800 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span id="settingsOppSideBadge" class="text-[10px] font-extrabold text-neutral-400 uppercase">🚌 Uit (Rechts) • Tegenstander</span>
+              </div>
+              <div class="flex gap-2 items-center">
+                <input id="awayInput" type="text" placeholder="Tegenstander (bv. DVOL JO11-5)"
+                  class="flex-1 min-w-0 text-xs bg-neutral-950 text-white placeholder-neutral-500 border border-neutral-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-red-500" />
+                <label class="cursor-pointer bg-neutral-800 border border-neutral-700 text-neutral-200 text-[11px] font-bold px-2.5 py-2 rounded-lg whitespace-nowrap">
+                  📷 Logo Teg.
+                  <input type="file" accept="image/*" class="hidden" onchange="uploadLogo('away', event)" />
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <div class="flex items-center gap-1.5 bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1">
+                  <label for="awayRankInput" class="text-[10px] font-bold text-neutral-400 whitespace-nowrap">📊 Positie:</label>
+                  <input id="awayRankInput" type="number" min="1" max="30" placeholder="bv. 1"
+                    class="w-full min-w-0 text-xs font-bold bg-transparent text-white placeholder-neutral-600 focus:outline-none text-right" />
+                </div>
+                <div class="flex items-center gap-1.5 bg-neutral-950 border border-neutral-800 rounded-lg px-2 py-1">
+                  <label for="awayPointsInput" class="text-[10px] font-bold text-neutral-400 whitespace-nowrap">🏆 Punten:</label>
+                  <input id="awayPointsInput" type="number" min="0" max="200" placeholder="bv. 18"
+                    class="w-full min-w-0 text-xs font-bold bg-transparent text-white placeholder-neutral-600 focus:outline-none text-right" />
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="flex gap-2 items-center bg-red-950/40 border border-red-900/60 rounded-lg px-2.5 py-1.5">
@@ -751,54 +792,84 @@
               class="flex-1 text-xs font-bold border border-red-800/70 bg-neutral-900 text-white rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-red-500" />
           </div>
 
-          <!-- PLAATS + DATUM -->
-          <div class="flex gap-2 items-center">
-            <input id="locationInput" type="text" maxlength="60" placeholder="📍 Locatie (bv. Sportpark Zuid)"
-              class="flex-1 min-w-0 text-xs bg-neutral-900 text-white placeholder-neutral-500 border border-neutral-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-red-500" />
-            <input id="dateInput" type="date" aria-label="Datum van de wedstrijd"
-              class="w-[8.75rem] shrink-0 text-xs bg-neutral-900 text-white border border-neutral-700 rounded-lg px-2 py-2 focus:outline-none focus:border-red-500" />
+          <!-- PLAATS + DATUM + STARTTIJD -->
+          <div class="space-y-1.5">
+            <input id="locationInput" type="text" maxlength="80" placeholder="📍 Locatie / Sportpark (opent Google Maps)"
+              class="w-full text-xs bg-neutral-900 text-white placeholder-neutral-500 border border-neutral-700 rounded-lg px-2.5 py-2 focus:outline-none focus:border-red-500" />
+            <div class="grid grid-cols-2 gap-2">
+              <div class="flex items-center gap-1.5 bg-neutral-900 border border-neutral-700 rounded-lg px-2 py-1.5">
+                <span class="text-xs">📅</span>
+                <input id="dateInput" type="date" aria-label="Datum van de wedstrijd"
+                  class="w-full min-w-0 text-xs bg-transparent text-white focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-1.5 bg-neutral-900 border border-neutral-700 rounded-lg px-2 py-1.5">
+                <span class="text-xs">🕒</span>
+                <input id="timeInput" type="time" aria-label="Aanvangstijd van de wedstrijd"
+                  class="w-full min-w-0 text-xs bg-transparent text-white focus:outline-none" />
+              </div>
+            </div>
           </div>
 
-          <!-- TENUE KLEUREN (SHIRT, BROEK, SOKKEN) -->
+          <!-- TENUE KLEUREN (SHIRT, STREPEN, BROEK, SOKKEN - VOLGT LINKS / RECHTS) -->
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-2 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold text-neutral-200 uppercase">👕 Tenue JK</span>
-                <div id="homeKitPreviewSvg" class="w-6 h-7"></div>
+            <div id="settingsJkKitCard" class="order-1 bg-neutral-900 border border-neutral-800 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold text-neutral-200 uppercase truncate">👕 Tenue JK</span>
+                <div id="homeKitPreviewSvg" class="w-7 h-8 shrink-0 bg-neutral-800/90 border border-neutral-600/70 rounded-lg p-0.5 flex items-center justify-center"></div>
               </div>
-              <div class="space-y-1 text-[10px] font-bold text-neutral-400">
-                <div class="flex items-center justify-between">
-                  <span>Shirt</span>
-                  <div id="palette-home-shirt" class="flex flex-wrap gap-1 justify-end max-w-[105px]"></div>
+              <div class="space-y-1.5 text-[10px] font-bold text-neutral-400">
+                <div class="space-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span>Shirt</span>
+                    <button type="button" id="stripeToggle-home" onclick="toggleTeamKitStripes('home')"
+                      class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border transition">
+                      Strepen
+                    </button>
+                  </div>
+                  <div id="palette-home-shirt" class="flex flex-wrap gap-1 justify-end"></div>
                 </div>
-                <div class="flex items-center justify-between">
+                <div id="stripeRow-home" class="hidden space-y-0.5 pt-1 border-t border-neutral-800">
+                  <span class="block text-[9px] text-amber-300">2e kleur (strepen)</span>
+                  <div id="palette-home-stripeColor" class="flex flex-wrap gap-1 justify-end"></div>
+                </div>
+                <div class="space-y-0.5 pt-0.5 border-t border-neutral-800/70">
                   <span>Broek</span>
-                  <div id="palette-home-shorts" class="flex flex-wrap gap-1 justify-end max-w-[105px]"></div>
+                  <div id="palette-home-shorts" class="flex flex-wrap gap-1 justify-end"></div>
                 </div>
-                <div class="flex items-center justify-between">
+                <div class="space-y-0.5 pt-0.5 border-t border-neutral-800/70">
                   <span>Sokken</span>
-                  <div id="palette-home-socks" class="flex flex-wrap gap-1 justify-end max-w-[105px]"></div>
+                  <div id="palette-home-socks" class="flex flex-wrap gap-1 justify-end"></div>
                 </div>
               </div>
             </div>
 
-            <div class="bg-neutral-900 border border-neutral-800 rounded-xl p-2 space-y-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[10px] font-extrabold text-neutral-200 uppercase">👕 Tenue Teg.</span>
-                <div id="awayKitPreviewSvg" class="w-6 h-7"></div>
+            <div id="settingsOppKitCard" class="order-2 bg-neutral-900 border border-neutral-800 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-extrabold text-neutral-200 uppercase truncate">👕 Tenue Teg.</span>
+                <div id="awayKitPreviewSvg" class="w-7 h-8 shrink-0 bg-neutral-800/90 border border-neutral-600/70 rounded-lg p-0.5 flex items-center justify-center"></div>
               </div>
-              <div class="space-y-1 text-[10px] font-bold text-neutral-400">
-                <div class="flex items-center justify-between">
-                  <span>Shirt</span>
-                  <div id="palette-away-shirt" class="flex flex-wrap gap-1 justify-end max-w-[105px]"></div>
+              <div class="space-y-1.5 text-[10px] font-bold text-neutral-400">
+                <div class="space-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span>Shirt</span>
+                    <button type="button" id="stripeToggle-away" onclick="toggleTeamKitStripes('away')"
+                      class="px-1.5 py-0.5 rounded text-[9px] font-extrabold border transition">
+                      Strepen
+                    </button>
+                  </div>
+                  <div id="palette-away-shirt" class="flex flex-wrap gap-1 justify-end"></div>
                 </div>
-                <div class="flex items-center justify-between">
+                <div id="stripeRow-away" class="hidden space-y-0.5 pt-1 border-t border-neutral-800">
+                  <span class="block text-[9px] text-amber-300">2e kleur (strepen)</span>
+                  <div id="palette-away-stripeColor" class="flex flex-wrap gap-1 justify-end"></div>
+                </div>
+                <div class="space-y-0.5 pt-0.5 border-t border-neutral-800/70">
                   <span>Broek</span>
-                  <div id="palette-away-shorts" class="flex flex-wrap gap-1 justify-end max-w-[105px]"></div>
+                  <div id="palette-away-shorts" class="flex flex-wrap gap-1 justify-end"></div>
                 </div>
-                <div class="flex items-center justify-between">
+                <div class="space-y-0.5 pt-0.5 border-t border-neutral-800/70">
                   <span>Sokken</span>
-                  <div id="palette-away-socks" class="flex flex-wrap gap-1 justify-end max-w-[105px]"></div>
+                  <div id="palette-away-socks" class="flex flex-wrap gap-1 justify-end"></div>
                 </div>
               </div>
             </div>
@@ -1547,32 +1618,47 @@
       { id: "red", name: "Rood", hex: "#dc2626", dark: "#991b1b", text: "#ffffff" },
       { id: "white", name: "Wit", hex: "#ffffff", dark: "#cbd5e1", text: "#0f172a" },
       { id: "black", name: "Zwart", hex: "#18181b", dark: "#09090b", text: "#ffffff" },
+      { id: "grey", name: "Grijs", hex: "#64748b", dark: "#334155", text: "#ffffff" },
       { id: "blue", name: "Blauw", hex: "#2563eb", dark: "#1e3a8a", text: "#ffffff" },
       { id: "navy", name: "Donkerblauw", hex: "#1e3a8a", dark: "#172554", text: "#ffffff" },
+      { id: "skyblue", name: "Lichtblauw", hex: "#38bdf8", dark: "#0284c7", text: "#0f172a" },
       { id: "yellow", name: "Geel", hex: "#facc15", dark: "#ca8a04", text: "#0f172a" },
+      { id: "gold", name: "Goud", hex: "#d97706", dark: "#92400e", text: "#ffffff" },
       { id: "green", name: "Groen", hex: "#16a34a", dark: "#14532d", text: "#ffffff" },
+      { id: "lime", name: "Lichtgroen", hex: "#84cc16", dark: "#4d7c0f", text: "#0f172a" },
       { id: "orange", name: "Oranje", hex: "#f97316", dark: "#c2410c", text: "#ffffff" },
       { id: "purple", name: "Paars", hex: "#7c3aed", dark: "#4c1d95", text: "#ffffff" },
-      { id: "skyblue", name: "Lichtblauw", hex: "#38bdf8", dark: "#0284c7", text: "#0f172a" }
+      { id: "pink", name: "Roze", hex: "#ec4899", dark: "#9d174d", text: "#ffffff" },
+      { id: "maroon", name: "Bordeaux", hex: "#881337", dark: "#4c0519", text: "#ffffff" }
     ];
 
     function getKitColorObj(hexOrId, fallbackId = "red") {
       return KIT_COLORS.find(c => c.hex === hexOrId || c.id === hexOrId) || KIT_COLORS.find(c => c.id === fallbackId);
     }
 
+    function isDarkColorHex(hex) {
+      const h = (hex || "").toLowerCase();
+      return ["#18181b", "#09090b", "#000000", "#1e3a8a", "#172554", "#4c1d95", "#881337", "#4c0519", "#334155"].includes(h);
+    }
+
     let state = {
       isHomeMatch: true,
       homeName: "Jonge Kracht JO11-2",
       awayName: "Tegenstander",
+      homeRank: "",
+      homePoints: "",
+      awayRank: "",
+      awayPoints: "",
       coachName: "Sietse",
       matchDate: "",
+      matchTime: "",
       matchLocation: "",
       roster: DEFAULT_ROSTER.slice(),
       unavailable: [],
       homeLogo: "",
       awayLogo: "",
-      homeKit: { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626" },
-      awayKit: { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb" },
+      homeKit: { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626", stripes: false, stripeColor: "#ffffff" },
+      awayKit: { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb", stripes: false, stripeColor: "#ffffff" },
       homeScore: 0,
       awayScore: 0,
       quarterDuration: 15,
@@ -2472,12 +2558,7 @@
       badge.textContent = "COACH CONTROL";
       badge.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-white text-red-800";
       document.getElementById("toggleControlBtn").textContent = "🔓 Sluit control";
-      document.getElementById("homeInput").value = state.homeName || "";
-      document.getElementById("awayInput").value = state.awayName === "Tegenstander" ? "" : (state.awayName || "");
-      document.getElementById("coachInput").value = state.coachName || "Sietse";
-      document.getElementById("locationInput").value = state.matchLocation || "";
-      document.getElementById("dateInput").value = state.matchDate || "";
-      document.getElementById("quarterMinutesInput").value = state.quarterDuration || 15;
+      fillSettingsInputs();
       renderUI();
     }
 
@@ -2574,12 +2655,17 @@
           isHomeMatch: data.isHomeMatch !== false,
           coachName: data.coachName || "Sietse",
           quarterDuration: data.quarterDuration || 15,
+          homeRank: data.homeRank !== undefined && data.homeRank !== null ? String(data.homeRank) : "",
+          homePoints: data.homePoints !== undefined && data.homePoints !== null ? String(data.homePoints) : "",
+          awayRank: data.awayRank !== undefined && data.awayRank !== null ? String(data.awayRank) : "",
+          awayPoints: data.awayPoints !== undefined && data.awayPoints !== null ? String(data.awayPoints) : "",
           matchDate: data.matchDate || "",
+          matchTime: data.matchTime || "",
           matchLocation: data.matchLocation || "",
           roster: normalizeRoster(data.roster),
           unavailable: data.unavailable ? Object.values(data.unavailable) : [],
-          homeKit: { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626", ...(data.homeKit || {}) },
-          awayKit: { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb", ...(data.awayKit || {}) },
+          homeKit: { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626", stripes: false, stripeColor: "#ffffff", ...(data.homeKit || {}) },
+          awayKit: { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb", stripes: false, stripeColor: "#ffffff", ...(data.awayKit || {}) },
           quarterSeconds: {
             "1E KWART": 0,
             "2E KWART": 0,
@@ -2653,19 +2739,37 @@
       }
     }
 
+    function parseOptionalIntStr(raw, minVal, maxVal) {
+      const s = String(raw ?? "").trim();
+      if (s === "") return "";
+      const n = parseInt(s, 10);
+      if (!Number.isFinite(n)) return "";
+      return String(Math.max(minVal, Math.min(maxVal, n)));
+    }
+
     function saveMatchSettings() {
       const homeVal = document.getElementById("homeInput").value.trim();
       const awayVal = document.getElementById("awayInput").value.trim();
+      const homeRankVal = parseOptionalIntStr(document.getElementById("homeRankInput").value, 1, 99);
+      const homePointsVal = parseOptionalIntStr(document.getElementById("homePointsInput").value, 0, 999);
+      const awayRankVal = parseOptionalIntStr(document.getElementById("awayRankInput").value, 1, 99);
+      const awayPointsVal = parseOptionalIntStr(document.getElementById("awayPointsInput").value, 0, 999);
       const coachVal = document.getElementById("coachInput").value.trim();
       const durVal = Math.max(1, Math.min(90, parseInt(document.getElementById("quarterMinutesInput").value, 10) || 15));
-      const locVal = document.getElementById("locationInput").value.trim().slice(0, 60);
+      const locVal = document.getElementById("locationInput").value.trim().slice(0, 80);
       const dateVal = document.getElementById("dateInput").value || "";
+      const timeVal = document.getElementById("timeInput").value || "";
 
       const updates = {
         quarterDuration: durVal,
         coachName: coachVal || "Sietse",
+        homeRank: homeRankVal,
+        homePoints: homePointsVal,
+        awayRank: awayRankVal,
+        awayPoints: awayPointsVal,
         matchLocation: locVal,
-        matchDate: dateVal
+        matchDate: dateVal,
+        matchTime: timeVal
       };
       if (homeVal) updates.homeName = homeVal;
       if (awayVal) updates.awayName = awayVal;
@@ -3093,18 +3197,41 @@
       }
     }
 
-    function buildMiniKitSVG(kit) {
+    function buildMiniKitSVG(kit, uid = "k") {
       const shirt = kit?.shirt || "#dc2626";
       const shorts = kit?.shorts || "#ffffff";
       const socks = kit?.socks || "#dc2626";
+      const hasStripes = Boolean(kit?.stripes);
+      const stripeCol = kit?.stripeColor || "#ffffff";
+      const clipId = `shirtClip_${uid}_${Math.random().toString(36).slice(2, 6)}`;
+
+      const shirtStroke = isDarkColorHex(shirt) ? "#cbd5e1" : "#0f172a";
+      const shortsStroke = isDarkColorHex(shorts) ? "#cbd5e1" : "#0f172a";
+      const socksStroke = isDarkColorHex(socks) ? "#cbd5e1" : "#0f172a";
+      const shirtPath = "M10,6 L4,14 L9,18 L12,14 L12,26 L28,26 L28,14 L31,18 L36,14 L30,6 L24,6 Q20,10 16,6 Z";
+
+      const stripesSvg = hasStripes ? `
+        <defs>
+          <clipPath id="${clipId}">
+            <path d="${shirtPath}" />
+          </clipPath>
+        </defs>
+        <g clip-path="url(#${clipId})">
+          <rect x="13.5" y="4" width="3" height="24" fill="${stripeCol}" />
+          <rect x="18.5" y="4" width="3" height="24" fill="${stripeCol}" />
+          <rect x="23.5" y="4" width="3" height="24" fill="${stripeCol}" />
+        </g>
+      ` : "";
+
       return `
         <svg viewBox="0 0 40 48" class="w-full h-full drop-shadow-sm">
-          <path d="M10,6 L4,14 L9,18 L12,14 L12,26 L28,26 L28,14 L31,18 L36,14 L30,6 L24,6 Q20,10 16,6 Z"
-            fill="${shirt}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="${shirtPath}" fill="${shirt}" />
+          ${stripesSvg}
+          <path d="${shirtPath}" fill="none" stroke="${shirtStroke}" stroke-width="1.8" stroke-linejoin="round"/>
           <path d="M12,26 L28,26 L30,36 L21,36 L20,31 L19,36 L10,36 Z"
-            fill="${shorts}" stroke="#0f172a" stroke-width="1.8" stroke-linejoin="round"/>
-          <rect x="12" y="37" width="5" height="9" rx="1.5" fill="${socks}" stroke="#0f172a" stroke-width="1.5"/>
-          <rect x="23" y="37" width="5" height="9" rx="1.5" fill="${socks}" stroke="#0f172a" stroke-width="1.5"/>
+            fill="${shorts}" stroke="${shortsStroke}" stroke-width="1.8" stroke-linejoin="round"/>
+          <rect x="12" y="37" width="5" height="9" rx="1.5" fill="${socks}" stroke="${socksStroke}" stroke-width="1.5"/>
+          <rect x="23" y="37" width="5" height="9" rx="1.5" fill="${socks}" stroke="${socksStroke}" stroke-width="1.5"/>
         </svg>
       `;
     }
@@ -3113,22 +3240,54 @@
       ["home", "away"].forEach(side => {
         const kit = side === "home" ? state.homeKit : state.awayKit;
         const previewEl = document.getElementById(`${side}KitPreviewSvg`);
-        if (previewEl) previewEl.innerHTML = buildMiniKitSVG(kit);
+        if (previewEl) previewEl.innerHTML = buildMiniKitSVG(kit, side);
 
-        ["shirt", "shorts", "socks"].forEach(part => {
+        const stripeBtn = document.getElementById(`stripeToggle-${side}`);
+        const stripeRow = document.getElementById(`stripeRow-${side}`);
+        const isStriped = Boolean(kit?.stripes);
+        if (stripeBtn) {
+          stripeBtn.textContent = isStriped ? "▤ Gestreept ✓" : "▤ Strepen";
+          stripeBtn.className = isStriped
+            ? "px-1.5 py-0.5 rounded text-[9px] font-extrabold border border-amber-400 bg-amber-400 text-slate-950 transition"
+            : "px-1.5 py-0.5 rounded text-[9px] font-extrabold border border-neutral-600 bg-neutral-800 text-neutral-300 hover:bg-neutral-700 transition";
+        }
+        if (stripeRow) {
+          stripeRow.classList.toggle("hidden", !isStriped);
+        }
+
+        ["shirt", "stripeColor", "shorts", "socks"].forEach(part => {
           const container = document.getElementById(`palette-${side}-${part}`);
           if (!container) return;
+          const currentVal = (kit[part] || (part === "stripeColor" ? "#ffffff" : "")).toLowerCase();
           container.innerHTML = KIT_COLORS.map(c => {
-            const active = (kit[part] || "").toLowerCase() === c.hex.toLowerCase();
+            const active = currentVal === c.hex.toLowerCase();
+            const needsLightRim = isDarkColorHex(c.hex);
+            const borderCls = active
+              ? "ring-2 ring-offset-1 ring-offset-neutral-900 ring-amber-400 border-white scale-110"
+              : (needsLightRim ? "border-neutral-400" : "border-neutral-600");
             return `
               <button type="button" onclick="setTeamKitPart('${side}', '${part}', '${c.hex}')" title="${c.name}"
                 style="background-color: ${c.hex};"
-                class="w-3.5 h-3.5 rounded-full border ${active ? "ring-2 ring-offset-1 ring-offset-neutral-900 ring-white border-white scale-110" : "border-neutral-500"} transition">
+                class="w-3.5 h-3.5 rounded-full border ${borderCls} transition">
               </button>
             `;
           }).join("");
         });
       });
+    }
+
+    function toggleTeamKitStripes(side) {
+      const key = side === "home" ? "homeKit" : "awayKit";
+      const cur = state[key] || { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626", stripes: false, stripeColor: "#ffffff" };
+      const nextStripes = !cur.stripes;
+      let stripeColor = cur.stripeColor || "#ffffff";
+      if (nextStripes && stripeColor.toLowerCase() === (cur.shirt || "").toLowerCase()) {
+        stripeColor = cur.shirt.toLowerCase() === "#ffffff" ? "#dc2626" : "#ffffff";
+      }
+      const updatedKit = { ...cur, stripes: nextStripes, stripeColor };
+      state[key] = updatedKit;
+      renderUI();
+      matchRef.update({ [key]: updatedKit });
     }
 
     function setTeamKitPart(side, part, hexColor) {
@@ -3139,9 +3298,24 @@
       matchRef.update({ [key]: updatedKit });
     }
 
+    function buildKitPillHtml(kit) {
+      const shirt = kit?.shirt || "#dc2626";
+      const shorts = kit?.shorts || "#ffffff";
+      const socks = kit?.socks || "#dc2626";
+      const stripeCol = kit?.stripeColor || "#ffffff";
+      const shirtBg = kit?.stripes
+        ? `repeating-linear-gradient(90deg, ${shirt} 0px, ${shirt} 2.5px, ${stripeCol} 2.5px, ${stripeCol} 5px)`
+        : shirt;
+      return `
+        <span class="w-3 h-3 rounded-full border border-white/90 shadow-2xs" style="background:${shirtBg}" title="Shirt"></span>
+        <span class="w-2.5 h-2.5 rounded-full border border-white/90 shadow-2xs" style="background:${shorts}" title="Broek"></span>
+        <span class="w-2.5 h-2.5 rounded-full border border-white/90 shadow-2xs" style="background:${socks}" title="Sokken"></span>
+      `;
+    }
+
     function applyScoreboardKitColors() {
-      const hKit = state.homeKit || { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626" };
-      const aKit = state.awayKit || { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb" };
+      const hKit = state.homeKit || { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626", stripes: false, stripeColor: "#ffffff" };
+      const aKit = state.awayKit || { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb", stripes: false, stripeColor: "#ffffff" };
 
       const hInfo = getKitColorObj(hKit.shirt, "red");
       const aInfo = getKitColorObj(aKit.shirt, "blue");
@@ -3149,9 +3323,17 @@
       const isHome = state.isHomeMatch !== false;
       const leftInfo = isHome ? hInfo : aInfo;
       const rightInfo = isHome ? aInfo : hInfo;
+      const leftKit = isHome ? hKit : aKit;
+      const rightKit = isHome ? aKit : hKit;
+
       const sbSection = document.getElementById("scoreboardSection");
       const sbFlagBg = document.getElementById("scoreboardFlagBg");
-      const flagGradient = `linear-gradient(104deg, ${leftInfo.dark} 0%, ${leftInfo.hex} 34%, ${rightInfo.hex} 66%, ${rightInfo.dark} 100%)`;
+      let flagGradient = `linear-gradient(104deg, ${leftInfo.dark} 0%, ${leftInfo.hex} 34%, ${rightInfo.hex} 66%, ${rightInfo.dark} 100%)`;
+      if (leftKit.stripes || rightKit.stripes) {
+        const lMid = leftKit.stripes ? leftKit.stripeColor : leftInfo.hex;
+        const rMid = rightKit.stripes ? rightKit.stripeColor : rightInfo.hex;
+        flagGradient = `linear-gradient(104deg, ${leftInfo.hex} 0%, ${lMid} 22%, ${leftInfo.hex} 44%, ${rightInfo.hex} 56%, ${rMid} 78%, ${rightInfo.hex} 100%)`;
+      }
       if (sbFlagBg) {
         sbFlagBg.style.background = flagGradient;
       }
@@ -3162,20 +3344,8 @@
 
       const hPill = document.getElementById("homeKitPill");
       const aPill = document.getElementById("awayKitPill");
-      if (hPill) {
-        hPill.innerHTML = `
-          <span class="w-2.5 h-2.5 rounded-full border border-white/80" style="background:${hKit.shirt}" title="Shirt"></span>
-          <span class="w-2.5 h-2.5 rounded-full border border-white/80" style="background:${hKit.shorts}" title="Broek"></span>
-          <span class="w-2.5 h-2.5 rounded-full border border-white/80" style="background:${hKit.socks}" title="Sokken"></span>
-        `;
-      }
-      if (aPill) {
-        aPill.innerHTML = `
-          <span class="w-2.5 h-2.5 rounded-full border border-white/80" style="background:${aKit.shirt}" title="Shirt"></span>
-          <span class="w-2.5 h-2.5 rounded-full border border-white/80" style="background:${aKit.shorts}" title="Broek"></span>
-          <span class="w-2.5 h-2.5 rounded-full border border-white/80" style="background:${aKit.socks}" title="Sokken"></span>
-        `;
-      }
+      if (hPill) hPill.innerHTML = buildKitPillHtml(hKit);
+      if (aPill) aPill.innerHTML = buildKitPillHtml(aKit);
 
       const sHome = document.getElementById("stickyHomeSide");
       const sAway = document.getElementById("stickyAwaySide");
@@ -3235,7 +3405,11 @@
             ? `<span class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-white text-red-600 border border-red-600 flex items-center justify-center text-[10px] font-black shadow">✚</span>`
             : "";
 
-          const circleStyle = isGK ? "" : `style="background-color: ${hShirtHex}; color: ${hShirtInfo.text};"`;
+          const hStripeCol = state.homeKit?.stripeColor || "#ffffff";
+          const hShirtBgStyle = state.homeKit?.stripes
+            ? `background: repeating-linear-gradient(90deg, ${hShirtHex} 0px, ${hShirtHex} 5px, ${hStripeCol} 5px, ${hStripeCol} 10px); color: ${hShirtInfo.text}; text-shadow: 0 1px 2px rgba(0,0,0,0.85);`
+            : `background-color: ${hShirtHex}; color: ${hShirtInfo.text};`;
+          const circleStyle = isGK ? "" : `style="${hShirtBgStyle}"`;
 
           rows[meta.row].push(`
             <div class="flex flex-col items-center">
@@ -3315,6 +3489,30 @@
         btnAway.className = !isHome
           ? "py-2 rounded-lg border-2 border-red-500 bg-red-700 text-white shadow transition active:scale-95"
           : "py-2 rounded-lg border border-neutral-700 bg-neutral-800 text-neutral-300 transition active:scale-95";
+      }
+
+      // Settings team & kit cards swap sides (Left = Home, Right = Away)
+      const sJkTeam = document.getElementById("settingsJkTeamCard");
+      const sOppTeam = document.getElementById("settingsOppTeamCard");
+      const sJkBadge = document.getElementById("settingsJkSideBadge");
+      const sOppBadge = document.getElementById("settingsOppSideBadge");
+      if (sJkTeam && sOppTeam) {
+        sJkTeam.classList.toggle("order-1", isHome);
+        sJkTeam.classList.toggle("order-2", !isHome);
+        sOppTeam.classList.toggle("order-2", isHome);
+        sOppTeam.classList.toggle("order-1", !isHome);
+      }
+      if (sJkBadge && sOppBadge) {
+        sJkBadge.textContent = isHome ? "🏠 Thuis (Links) • Ons team" : "🚌 Uit (Rechts) • Ons team";
+        sOppBadge.textContent = isHome ? "🚌 Uit (Rechts) • Tegenstander" : "🏠 Thuis (Links) • Tegenstander";
+      }
+      const sJkKit = document.getElementById("settingsJkKitCard");
+      const sOppKit = document.getElementById("settingsOppKitCard");
+      if (sJkKit && sOppKit) {
+        sJkKit.classList.toggle("order-1", isHome);
+        sJkKit.classList.toggle("order-2", !isHome);
+        sOppKit.classList.toggle("order-2", isHome);
+        sOppKit.classList.toggle("order-1", !isHome);
       }
 
       // Main scoreboard columns & scores
@@ -3408,6 +3606,7 @@
 
       document.getElementById("homeNameDisplay").textContent = state.homeName;
       document.getElementById("awayNameDisplay").textContent = state.awayName;
+      renderStandingsBadges();
       document.getElementById("homeCtrlTitle").textContent = state.homeName;
       document.getElementById("awayCtrlTitle").textContent = state.awayName;
       document.getElementById("homeScoreDisplay").textContent = state.homeScore;
@@ -4779,15 +4978,20 @@
         isHomeMatch: true,
         homeName: "Jonge Kracht JO11-2",
         awayName: "Tegenstander",
+        homeRank: "",
+        homePoints: "",
+        awayRank: "",
+        awayPoints: "",
         coachName: state.coachName || "Sietse",
         matchDate: "",
+        matchTime: "",
         matchLocation: "",
         roster: (state.roster && state.roster.length) ? state.roster.slice() : DEFAULT_ROSTER.slice(),
         unavailable: [],
         homeLogo: "",
         awayLogo: "",
-        homeKit: state.homeKit || { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626" },
-        awayKit: state.awayKit || { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb" },
+        homeKit: state.homeKit || { shirt: "#dc2626", shorts: "#ffffff", socks: "#dc2626", stripes: false, stripeColor: "#ffffff" },
+        awayKit: state.awayKit || { shirt: "#2563eb", shorts: "#ffffff", socks: "#2563eb", stripes: false, stripeColor: "#ffffff" },
         homeScore: 0,
         awayScore: 0,
         quarterDuration: state.quarterDuration || 15,
@@ -4815,19 +5019,56 @@
       state = freshState;
       ROSTER = state.roster;
       computePlayers();
-      document.getElementById("homeInput").value = freshState.homeName;
-      document.getElementById("awayInput").value = "";
-      document.getElementById("coachInput").value = freshState.coachName;
-      document.getElementById("locationInput").value = "";
-      document.getElementById("dateInput").value = "";
-      document.getElementById("quarterMinutesInput").value = freshState.quarterDuration;
+      fillSettingsInputs();
       renderUI();
       matchRef.set(freshState);
     }
 
     // ==============================================
-    // PLAATS + DATUM OP HET SCOREBORD
+    // STAND (POSITIE + PUNTEN + LIVE +3/+1) & PLAATS/DATUM/TIJD
     // ==============================================
+    function formatStandingText(rankRaw, pointsRaw, liveBonus) {
+      const rankStr = String(rankRaw ?? "").trim();
+      const ptsStr = String(pointsRaw ?? "").trim();
+      const parts = [];
+      if (rankStr !== "") parts.push(`#${rankStr}`);
+      if (ptsStr !== "") {
+        const bonusTag = liveBonus > 0 ? ` (+${liveBonus})` : "";
+        parts.push(`${ptsStr}${bonusTag} pnt`);
+      }
+      return parts.join(" • ");
+    }
+
+    function renderStandingsBadges() {
+      const homeEl = document.getElementById("homeStandingDisplay");
+      const awayEl = document.getElementById("awayStandingDisplay");
+      if (!homeEl || !awayEl) return;
+
+      const hScore = Number(state.homeScore) || 0;
+      const aScore = Number(state.awayScore) || 0;
+      const homeBonus = hScore > aScore ? 3 : (hScore === aScore ? 1 : 0);
+      const awayBonus = aScore > hScore ? 3 : (aScore === hScore ? 1 : 0);
+
+      const homeText = formatStandingText(state.homeRank, state.homePoints, homeBonus);
+      const awayText = formatStandingText(state.awayRank, state.awayPoints, awayBonus);
+
+      if (homeText) {
+        homeEl.textContent = homeText;
+        homeEl.classList.remove("hidden");
+      } else {
+        homeEl.textContent = "";
+        homeEl.classList.add("hidden");
+      }
+
+      if (awayText) {
+        awayEl.textContent = awayText;
+        awayEl.classList.remove("hidden");
+      } else {
+        awayEl.textContent = "";
+        awayEl.classList.add("hidden");
+      }
+    }
+
     function formatMatchDate(iso) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
       if (!m) return "";
@@ -4836,20 +5077,49 @@
       return d.toLocaleDateString("nl-NL", { weekday: "short", day: "numeric", month: "short" });
     }
 
+    function formatMatchTime(t) {
+      const m = /^(\d{1,2}):(\d{2})/.exec(String(t || "").trim());
+      if (!m) return "";
+      return `${m[1].padStart(2, "0")}:${m[2]}`;
+    }
+
+    function buildGoogleMapsUrl(locationText) {
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(locationText);
+    }
+
     function renderMatchInfo() {
       const el = document.getElementById("matchInfoBar");
       if (!el) return;
       el.textContent = "";
       const dateStr = formatMatchDate(state.matchDate);
-      const items = [];
-      if (state.matchLocation) items.push("📍 " + state.matchLocation);
-      if (dateStr) items.push("📅 " + dateStr);
-      if (!items.length) { el.classList.add("hidden"); return; }
-      items.forEach(t => {
+      const timeStr = formatMatchTime(state.matchTime);
+      let hasItems = false;
+
+      if (state.matchLocation) {
+        const a = document.createElement("a");
+        a.href = buildGoogleMapsUrl(state.matchLocation);
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.title = "Open locatie in Google Maps";
+        a.className = "underline decoration-white/60 hover:decoration-white inline-flex items-center gap-0.5";
+        a.textContent = "📍 " + state.matchLocation;
+        el.appendChild(a);
+        hasItems = true;
+      }
+      if (dateStr) {
         const sp = document.createElement("span");
-        sp.textContent = t;
+        sp.textContent = "📅 " + dateStr;
         el.appendChild(sp);
-      });
+        hasItems = true;
+      }
+      if (timeStr) {
+        const sp = document.createElement("span");
+        sp.textContent = "🕒 " + timeStr;
+        el.appendChild(sp);
+        hasItems = true;
+      }
+
+      if (!hasItems) { el.classList.add("hidden"); return; }
       el.classList.remove("hidden");
     }
 
@@ -4991,7 +5261,7 @@
     // WEDSTRIJD BEWAREN, BEKIJKEN EN HERSTELLEN (.json)
     // ==============================================
     const APP_FILE_ID = "jonge-kracht-live";
-    const APP_VERSION = "3.6.0";
+    const APP_VERSION = "3.7.0";
 
     function slugName(str) {
       return String(str || "")
@@ -5123,9 +5393,14 @@
     function fillSettingsInputs() {
       document.getElementById("homeInput").value = state.homeName || "";
       document.getElementById("awayInput").value = state.awayName === "Tegenstander" ? "" : (state.awayName || "");
+      document.getElementById("homeRankInput").value = state.homeRank || "";
+      document.getElementById("homePointsInput").value = state.homePoints || "";
+      document.getElementById("awayRankInput").value = state.awayRank || "";
+      document.getElementById("awayPointsInput").value = state.awayPoints || "";
       document.getElementById("coachInput").value = state.coachName || "Sietse";
       document.getElementById("locationInput").value = state.matchLocation || "";
       document.getElementById("dateInput").value = state.matchDate || "";
+      document.getElementById("timeInput").value = state.matchTime || "";
       document.getElementById("quarterMinutesInput").value = state.quarterDuration || 15;
     }
 
@@ -5231,10 +5506,13 @@
       if (state.matchLocation) infoParts.push(`📍 ${state.matchLocation}`);
       const infoDate = formatMatchDate(state.matchDate);
       if (infoDate) infoParts.push(`📅 ${infoDate}`);
+      const infoTime = formatMatchTime(state.matchTime);
+      if (infoTime) infoParts.push(`🕒 ${infoTime}`);
       const lines = [
         `⚽ *${formatMatchScoreline()}* (${state.period})`,
         `🧢 *Coach:* ${cName}`,
         ...(infoParts.length ? [infoParts.join("   ")] : []),
+        ...(state.matchLocation ? [`🗺️ ${buildGoogleMapsUrl(state.matchLocation)}`] : []),
         ``
       ];
       state.events.forEach(ev => {
