@@ -535,6 +535,104 @@
       100% { transform: translateY(18px); opacity: 0; }
     }
     .tear-anim { animation: tearDrop 0.9s infinite ease-in; }
+
+    /* ==============================================
+       LALIGA STYLE FULLSCREEN MATCHDAY INTRO OVERLAY
+       ============================================== */
+    @keyframes introBgSweep {
+      0% { opacity: 0; transform: scale(1.06); }
+      12% { opacity: 1; transform: scale(1); }
+      86% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.98); }
+    }
+    @keyframes introSlashIn {
+      0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+      100% { transform: translateX(0) skewX(-18deg); opacity: 1; }
+    }
+    @keyframes introTeamLeft {
+      0% { transform: translateX(-90px) scale(0.8); opacity: 0; }
+      60% { transform: translateX(6px) scale(1.03); opacity: 1; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @keyframes introTeamRight {
+      0% { transform: translateX(90px) scale(0.8); opacity: 0; }
+      60% { transform: translateX(-6px) scale(1.03); opacity: 1; }
+      100% { transform: translateX(0) scale(1); opacity: 1; }
+    }
+    @keyframes introVsPop {
+      0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+      65% { transform: scale(1.22) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes introBeatBar {
+      0% { transform: scaleX(0); }
+      100% { transform: scaleX(1); }
+    }
+    .laliga-intro-active {
+      animation: introBgSweep 4.6s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    .laliga-slash {
+      animation: introSlashIn 0.55s cubic-bezier(.16,1,.3,1) forwards;
+    }
+    .laliga-team-left {
+      animation: introTeamLeft 0.7s cubic-bezier(.16,1,.3,1) 0.15s both;
+    }
+    .laliga-team-right {
+      animation: introTeamRight 0.7s cubic-bezier(.16,1,.3,1) 0.25s both;
+    }
+    .laliga-vs-badge {
+      animation: introVsPop 0.6s cubic-bezier(.18,1.35,.35,1) 0.4s both;
+    }
+    .laliga-progress {
+      transform-origin: left center;
+      animation: introBeatBar 4.4s linear forwards;
+    }
+
+    /* KICKOFF ANIMATION */
+    @keyframes kickoffBallZoom {
+      0% { transform: translate(-50%, 120%) scale(0.4) rotate(0deg); }
+      22% { transform: translate(-50%, -22px) scale(1.12) rotate(360deg); }
+      36% { transform: translate(-50%, 0) scale(1) rotate(360deg); }
+      55% { transform: translate(-50%, -12px) scale(1.05) rotate(375deg); }
+      85% { transform: translate(-50%, 0) scale(1) rotate(360deg); }
+      100% { transform: translate(-50%, 130%) scale(0.6) rotate(360deg); }
+    }
+    .anim-kickoff { left: 50%; bottom: 14px; animation: kickoffBallZoom 4.3s cubic-bezier(.18,1.25,.35,1) forwards; }
+
+    /* COUNTDOWN ALERT ANIMATION */
+    @keyframes countdownAlertSlide {
+      0% { transform: translate(-50%, -120%) scale(0.85); opacity: 0; }
+      16% { transform: translate(-50%, 0) scale(1.04); opacity: 1; }
+      26% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      84% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -125%) scale(0.9); opacity: 0; }
+    }
+    .anim-countdown-alert {
+      left: 50%;
+      top: 64px;
+      animation: countdownAlertSlide 5.2s cubic-bezier(.22,1,.36,1) forwards;
+    }
+    @keyframes bellRing {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(18deg); }
+      30% { transform: rotate(-16deg); }
+      45% { transform: rotate(14deg); }
+      60% { transform: rotate(-12deg); }
+      75% { transform: rotate(8deg); }
+    }
+    .bell-ring-anim { display: inline-block; transform-origin: top center; animation: bellRing 1.1s ease-in-out infinite; }
+
+    /* FOTMOB STYLE LIVE PUSH TOAST */
+    @keyframes fotmobToastIn {
+      0% { transform: translateY(-130%) scale(0.94); opacity: 0; }
+      14% { transform: translateY(0) scale(1); opacity: 1; }
+      86% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-130%) scale(0.95); opacity: 0; }
+    }
+    .fotmob-toast-anim {
+      animation: fotmobToastIn 4.6s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
     input[type="date"], input[type="time"] { color-scheme: dark; }
     html.light-theme input[type="date"], html.light-theme input[type="time"] { color-scheme: light; }
   </style>
@@ -560,6 +658,10 @@
       <button id="themeToggleBtn" onclick="toggleTheme()" title="Lichte / donkere modus"
         class="text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg">
         ☀️
+      </button>
+      <button id="pushToggleBtn" onclick="togglePushNotifications()" title="Live meldingen (FotMob-stijl) aan/uit"
+        class="text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg flex items-center gap-1">
+        <span id="pushToggleIcon">🔕</span>
       </button>
       <button id="soundToggleBtn" onclick="toggleSound()" title="Geluid aan/uit"
         class="text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg">
@@ -673,7 +775,19 @@
       </div>
 
       <!-- PLAATS + DATUM -->
-      <div id="matchInfoBar" class="relative z-10 hidden px-3.5 pb-3 -mt-1 flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-[11px] font-bold text-white/90 drop-shadow"></div>
+      <div id="matchInfoBar" class="relative z-10 hidden px-3.5 pb-2.5 -mt-1 flex flex-wrap justify-center gap-x-4 gap-y-0.5 text-[11px] font-bold text-white/90 drop-shadow"></div>
+
+      <!-- AFTRAP COUNTDOWN BALK -->
+      <div id="countdownBar" class="relative z-10 hidden mx-3.5 mb-3 rounded-2xl bg-black/55 backdrop-blur-sm border border-white/20 px-3 py-2 text-center shadow-inner">
+        <div class="flex items-center justify-center gap-1.5">
+          <span id="countdownIcon" class="text-xs">⏳</span>
+          <span id="countdownLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Aftrap over</span>
+        </div>
+        <div id="countdownDigits" class="font-mono text-lg sm:text-xl font-black tracking-wider text-white mt-0.5 tabular-nums">
+          00u 00m 00s
+        </div>
+        <p id="countdownSubText" class="text-[10px] font-semibold text-white/75 mt-0.5"></p>
+      </div>
 
       <!-- SHOOTOUT BALK OP SCOREBORD (INDIEN ACTIEF) -->
       <div id="scoreboardShootoutBar" class="relative z-10 hidden bg-amber-400 text-slate-950 px-3 py-1 text-center text-[11px] font-black tracking-wide border-t border-amber-500">
@@ -1149,6 +1263,87 @@
     </footer>
 
   </main>
+
+  <!-- LALIGA STIJL FULLSCREEN INTRO OVERLAY -->
+  <div id="laligaIntroOverlay" onclick="dismissLaligaIntro()" class="fixed inset-0 z-[70] hidden flex-col justify-between overflow-hidden select-none cursor-pointer bg-neutral-950 text-white">
+    <div id="laligaIntroBg" class="absolute inset-0"></div>
+    <div id="laligaIntroSlash" class="laliga-slash absolute inset-y-0 left-1/2 -translate-x-1/2 w-24 sm:w-32 bg-white/10 border-x border-white/25 backdrop-blur-xs pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75 pointer-events-none"></div>
+
+    <!-- Top Competition Header -->
+    <div class="relative z-10 pt-8 px-5 text-center space-y-1.5">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-black/60 border border-white/25 backdrop-blur-md">
+        <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">MATCHDAY LIVE</span>
+      </div>
+      <p id="laligaIntroMeta" class="text-xs font-bold text-white/85 drop-shadow"></p>
+    </div>
+
+    <!-- Center Matchup -->
+    <div class="relative z-10 px-4 my-auto">
+      <div class="max-w-md mx-auto grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <!-- Left Team -->
+        <div id="laligaLeftTeamBox" class="laliga-team-left flex flex-col items-center text-center">
+          <div id="laligaLeftLogo" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/15 border-2 border-white/50 shadow-2xl flex items-center justify-center p-2 overflow-hidden backdrop-blur-xs"></div>
+          <h2 id="laligaLeftName" class="mt-3 text-base sm:text-lg font-black uppercase tracking-tight leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"></h2>
+          <span id="laligaLeftBadge" class="mt-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-black/55 border border-white/25 text-white/90">THUIS</span>
+        </div>
+
+        <!-- VS Center Emblem -->
+        <div class="laliga-vs-badge flex flex-col items-center justify-center">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl rotate-45 bg-gradient-to-br from-red-600 via-red-700 to-neutral-950 border-2 border-amber-300 shadow-[0_0_30px_rgba(250,204,21,0.45)] flex items-center justify-center">
+            <span class="-rotate-45 font-black text-xl sm:text-2xl tracking-tighter text-white">VS</span>
+          </div>
+        </div>
+
+        <!-- Right Team -->
+        <div id="laligaRightTeamBox" class="laliga-team-right flex flex-col items-center text-center">
+          <div id="laligaRightLogo" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/15 border-2 border-white/50 shadow-2xl flex items-center justify-center p-2 overflow-hidden backdrop-blur-xs"></div>
+          <h2 id="laligaRightName" class="mt-3 text-base sm:text-lg font-black uppercase tracking-tight leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)]"></h2>
+          <span id="laligaRightBadge" class="mt-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-black/55 border border-white/25 text-white/90">UIT</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="relative z-10 pb-8 px-6 text-center space-y-2.5">
+      <p class="text-[11px] font-bold text-white/75 tracking-wide">Tik ergens om direct door te gaan →</p>
+      <div class="max-w-xs mx-auto h-1 bg-white/20 rounded-full overflow-hidden">
+        <div id="laligaIntroProgressBar" class="laliga-progress h-full bg-amber-400"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COUNTDOWN 15 MIN / 5 MIN WAARSCHUWING BANNER -->
+  <div id="countdownAlertOverlay" class="fixed inset-x-0 top-0 pointer-events-none z-[55] hidden">
+    <div id="countdownAlertCard" class="fixed w-[92%] max-w-sm bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white border-2 border-white rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-black/30 border border-white/40 flex items-center justify-center text-2xl shrink-0">
+        <span class="bell-ring-anim">⏰</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <p id="cdAlertBadge" class="text-[10px] font-black uppercase tracking-widest text-amber-100">BIJNA AFTRAP!</p>
+        <p id="cdAlertTitle" class="text-base font-black leading-tight drop-shadow">Nog 15 minuten tot de aftrap!</p>
+        <p id="cdAlertSub" class="text-[11px] font-bold text-white/90 truncate mt-0.5"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOTMOB STIJL IN-APP PUSH NOTIFICATIE BANNER -->
+  <div id="fotmobPushBanner" class="fixed top-3 left-1/2 -translate-x-1/2 z-[65] w-[94%] max-w-sm hidden pointer-events-none">
+    <div id="fotmobPushCard" class="bg-neutral-900/95 backdrop-blur-md text-white border border-white/20 rounded-2xl p-3 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center gap-3">
+      <div id="fotmobPushIcon" class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-lg font-black shrink-0 shadow">
+        ⚽
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">JONGE KRACHT LIVE</span>
+          <span id="fotmobPushTime" class="text-[10px] font-bold text-neutral-400">Nu</span>
+        </div>
+        <p id="fotmobPushTitle" class="text-xs font-extrabold text-white truncate mt-0.5"></p>
+        <p id="fotmobPushBody" class="text-[11px] font-medium text-neutral-300 truncate"></p>
+      </div>
+    </div>
+  </div>
 
   <!-- OVERLAY DE ANIMACIONES DE PERSONAJE -->
   <div id="goalCelebrationLayer" class="fixed inset-0 pointer-events-none z-50 hidden overflow-hidden">
@@ -1938,6 +2133,31 @@
             osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
             osc.start(now + n.start); osc.stop(now + n.start + n.dur);
           });
+        } else if (type === "kickoff") {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(2880, now);
+          osc.frequency.linearRampToValueAtTime(3040, now + 0.35);
+          osc.frequency.linearRampToValueAtTime(2920, now + 0.75);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.18, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.8);
+        } else if (type === "countdown_warn") {
+          [587.33, 880].forEach((freq, i) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            const start = now + i * 0.16;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.15, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(start); osc.stop(start + 0.36);
+          });
         }
       } catch (e) {
         console.warn("Audio blocked:", e);
@@ -2453,6 +2673,17 @@
         mascotCfg = { mood: "injury", hatColor: "#ffffff" };
         playEventSound("injury");
 
+      } else if (sceneType === "kickoff") {
+        bannerGradient = "from-emerald-700 via-green-600 to-slate-900 border-amber-300";
+        badgeColor = "text-amber-300";
+        badgeText = "📣 DE WEDSTRIJD IS BEGONNEN!";
+        shoutText = "AFTRAP!! ⚽🔥";
+        subText = detailText || `${formatMatchScoreline()} is live!`;
+        animClass = "anim-kickoff";
+        mascotCfg = { mood: "happy", hatColor: "#16a34a", glasses: true };
+        launchGoalConfetti("sides");
+        playEventSound("kickoff");
+
       } else if (sceneType === "pause") {
         bannerGradient = "from-sky-800 via-sky-700 to-slate-900 border-sky-300";
         badgeColor = "text-sky-200";
@@ -2540,6 +2771,7 @@
         () => playMascotScene("sub", 0, "⬇ Uit: Thijs • ⬆ In: Joël"),
         () => playMascotScene("goal_away", getNextConcedeIndex(), ""),
         () => playMascotScene("injury", 0, "Quinn (Test)"),
+        () => playMascotScene("kickoff", 0, "Aftrap! Veel succes jongens!"),
         () => playMascotScene("pause", 0, "RUST"),
         () => playMascotScene("end_loss", 0, ""),
         () => playMascotScene("end", 0, "")
@@ -2697,7 +2929,7 @@
         if (data.lastAnimationEvent && data.lastAnimationEvent.id !== lastPlayedAnimId) {
           lastPlayedAnimId = data.lastAnimationEvent.id;
           const ageMs = nowMs() - (data.lastAnimationEvent.ts || 0);
-          if (ageMs < 12000 && ["goal_home", "goal_away", "injury", "pause", "end", "end_loss", "coach", "sub"].includes(data.lastAnimationEvent.type)) {
+          if (ageMs < 12000 && ["goal_home", "goal_away", "injury", "pause", "kickoff", "end", "end_loss", "coach", "sub"].includes(data.lastAnimationEvent.type)) {
             playMascotScene(
               data.lastAnimationEvent.type,
               data.lastAnimationEvent.variantIndex || 0,
@@ -2710,6 +2942,8 @@
           document.getElementById("quarterMinutesInput").value = state.quarterDuration;
         }
         renderUI();
+        maybeShowDailyLaligaIntro();
+        handlePushUpdatesOnSnapshot();
       } else if (isControl) {
         matchRef.set(state);
       }
@@ -3625,6 +3859,7 @@
       const qDur = state.quarterDuration || 15;
       document.getElementById("quarterDurationBadge").textContent = `${qDur * 4} min (${qDur}m/kw)`;
       renderMatchInfo();
+      updateCountdownDisplay();
 
       updateClockDisplay();
       renderPeriodButtons();
@@ -3933,6 +4168,7 @@
       } else {
         const minute = getFormattedEventMinute();
         const isKickoff = getCurrentSeconds() === 0;
+        const isMatchStart = isKickoff && state.period === "1E KWART";
         const startEvents = [
           ...state.events,
           {
@@ -3944,9 +4180,14 @@
             period: state.period
           }
         ];
+        const updates = { running: true, startedAt: nowMs(), events: startEvents };
+        if (isMatchStart) {
+          updates.lastAnimationEvent = broadcastAnimation("kickoff", 0, `${formatMatchScoreline()} is begonnen!`);
+        }
         state.events = startEvents;
+        state.running = true;
         renderUI();
-        matchRef.update({ running: true, startedAt: nowMs(), events: startEvents });
+        matchRef.update(updates);
       }
     }
 
@@ -5025,16 +5266,39 @@
     }
 
     // ==============================================
-    // STAND (POSITIE + PUNTEN + LIVE +3/+1) & PLAATS/DATUM/TIJD
+    // STAND (POSITIE + PUNTEN + LIVE +3/+1 + EINDTOTAAL) & PLAATS/DATUM/TIJD
     // ==============================================
-    function formatStandingText(rankRaw, pointsRaw, liveBonus) {
+    function hasMatchStarted() {
+      if (state.running) return true;
+      if (state.period && state.period !== "1E KWART") return true;
+      if ((state.elapsedBeforeStart || 0) > 0) return true;
+      if ((Number(state.homeScore) || 0) > 0 || (Number(state.awayScore) || 0) > 0) return true;
+      const qSecs = state.quarterSeconds || {};
+      if (QUARTER_KEYS.some(k => (qSecs[k] || 0) > 0)) return true;
+      if ((state.events || []).some(ev => ev.icon === "▶️" || ev.icon === "⚽")) return true;
+      return false;
+    }
+
+    function formatStandingText(rankRaw, pointsRaw, liveBonus, matchPhaseMode) {
       const rankStr = String(rankRaw ?? "").trim();
       const ptsStr = String(pointsRaw ?? "").trim();
       const parts = [];
       if (rankStr !== "") parts.push(`#${rankStr}`);
       if (ptsStr !== "") {
-        const bonusTag = liveBonus > 0 ? ` (+${liveBonus})` : "";
-        parts.push(`${ptsStr}${bonusTag} pnt`);
+        const basePts = parseInt(ptsStr, 10);
+        if (matchPhaseMode === "pre" || !Number.isFinite(basePts)) {
+          parts.push(`${ptsStr} pnt`);
+        } else if (matchPhaseMode === "finished") {
+          const totalPts = basePts + liveBonus;
+          if (liveBonus > 0) {
+            parts.push(`${basePts} + ${liveBonus} = ${totalPts} pnt`);
+          } else {
+            parts.push(`${totalPts} pnt`);
+          }
+        } else {
+          const bonusTag = liveBonus > 0 ? ` (+${liveBonus})` : "";
+          parts.push(`${ptsStr}${bonusTag} pnt`);
+        }
       }
       return parts.join(" • ");
     }
@@ -5044,13 +5308,17 @@
       const awayEl = document.getElementById("awayStandingDisplay");
       if (!homeEl || !awayEl) return;
 
+      const started = hasMatchStarted();
+      const isFinished = state.period === "EINDSTAND";
+      const matchPhaseMode = isFinished ? "finished" : (started ? "live" : "pre");
+
       const hScore = Number(state.homeScore) || 0;
       const aScore = Number(state.awayScore) || 0;
       const homeBonus = hScore > aScore ? 3 : (hScore === aScore ? 1 : 0);
       const awayBonus = aScore > hScore ? 3 : (aScore === hScore ? 1 : 0);
 
-      const homeText = formatStandingText(state.homeRank, state.homePoints, homeBonus);
-      const awayText = formatStandingText(state.awayRank, state.awayPoints, awayBonus);
+      const homeText = formatStandingText(state.homeRank, state.homePoints, homeBonus, matchPhaseMode);
+      const awayText = formatStandingText(state.awayRank, state.awayPoints, awayBonus, matchPhaseMode);
 
       if (homeText) {
         homeEl.textContent = homeText;
@@ -5545,6 +5813,367 @@
     }
     window.addEventListener("scroll", updateStickyScorebarOnScroll, { passive: true });
     window.addEventListener("resize", updateStickyScorebarOnScroll, { passive: true });
+
+    // ==============================================
+    // COUNTDOWN TOT AFTRAP + 15 MIN & 5 MIN ANIMATIES
+    // ==============================================
+    let triggeredCountdownAlerts = new Set();
+    let countdownAlertTimer = null;
+
+    function getMatchKickoffTimestamp() {
+      const dStr = (state.matchDate || "").trim();
+      const tStr = (state.matchTime || "").trim();
+      const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dStr);
+      const tm = /^(\d{1,2}):(\d{2})/.exec(tStr);
+      if (!dm || !tm) return null;
+      const dt = new Date(
+        Number(dm[1]),
+        Number(dm[2]) - 1,
+        Number(dm[3]),
+        Number(tm[1]),
+        Number(tm[2]),
+        0,
+        0
+      );
+      return isNaN(dt.getTime()) ? null : dt.getTime();
+    }
+
+    function triggerCountdownAlertAnimation(minutesLeft) {
+      const overlay = document.getElementById("countdownAlertOverlay");
+      const card = document.getElementById("countdownAlertCard");
+      const badge = document.getElementById("cdAlertBadge");
+      const title = document.getElementById("cdAlertTitle");
+      const sub = document.getElementById("cdAlertSub");
+      if (!overlay || !card) return;
+
+      const isFive = minutesLeft <= 5;
+      badge.textContent = isFive ? "🔥 BIJNA AFTRAP!" : "⏰ WEDSTRIJD UPDATE";
+      title.textContent = isFive
+        ? "Nog 5 minuten tot de aftrap!"
+        : "Nog 15 minuten tot de aftrap!";
+      sub.textContent = `${state.homeName} vs ${state.awayName}${state.matchLocation ? " • " + state.matchLocation : ""}`;
+
+      card.className = isFive
+        ? "fixed w-[92%] max-w-sm bg-gradient-to-r from-red-600 via-rose-600 to-amber-500 text-white border-2 border-amber-200 rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3"
+        : "fixed w-[92%] max-w-sm bg-gradient-to-r from-amber-500 via-orange-500 to-red-600 text-white border-2 border-white rounded-2xl px-4 py-3 shadow-2xl flex items-center gap-3";
+
+      overlay.classList.remove("hidden");
+      void card.offsetWidth;
+      card.classList.add("anim-countdown-alert");
+
+      playEventSound("countdown_warn");
+      sendFotmobNotification(
+        isFive ? "⏰ Nog 5 min tot de aftrap!" : "⏰ Nog 15 min tot de aftrap!",
+        `${state.homeName} - ${state.awayName}${state.matchTime ? " (" + state.matchTime + ")" : ""}`,
+        "⏰"
+      );
+
+      if (countdownAlertTimer) clearTimeout(countdownAlertTimer);
+      countdownAlertTimer = setTimeout(() => {
+        overlay.classList.add("hidden");
+      }, 5300);
+    }
+
+    function updateCountdownDisplay() {
+      const bar = document.getElementById("countdownBar");
+      const digits = document.getElementById("countdownDigits");
+      const label = document.getElementById("countdownLabel");
+      const subText = document.getElementById("countdownSubText");
+      const iconEl = document.getElementById("countdownIcon");
+      if (!bar || !digits) return;
+
+      const kickoffTs = getMatchKickoffTimestamp();
+      if (!kickoffTs || hasMatchStarted()) {
+        bar.classList.add("hidden");
+        return;
+      }
+
+      const diffMs = kickoffTs - nowMs();
+      bar.classList.remove("hidden");
+
+      if (diffMs <= 0) {
+        iconEl.textContent = "⚽";
+        label.textContent = "WEDSTRIJDTIJD BEREIKT";
+        label.className = "text-[10px] font-extrabold uppercase tracking-wider text-emerald-300";
+        digits.textContent = "KLAAR VOOR AFTRAP!";
+        subText.textContent = "De wedstrijd kan elk moment beginnen";
+        return;
+      }
+
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      const pad = (n) => String(n).padStart(2, "0");
+      if (days > 0) {
+        digits.textContent = `${days}d ${pad(hours)}u ${pad(mins)}m ${pad(secs)}s`;
+      } else {
+        digits.textContent = `${pad(hours)}u ${pad(mins)}m ${pad(secs)}s`;
+      }
+
+      const matchKeyBase = `${state.matchDate}_${state.matchTime}`;
+      if (totalSec <= 300) {
+        iconEl.textContent = "🔥";
+        label.textContent = "BIJNA AFTRAP!";
+        label.className = "text-[10px] font-extrabold uppercase tracking-wider text-red-300 animate-pulse";
+        subText.textContent = "Minder dan 5 minuten tot de start!";
+        const key5 = `${matchKeyBase}_5m`;
+        if (!triggeredCountdownAlerts.has(key5) && totalSec >= 240) {
+          triggeredCountdownAlerts.add(key5);
+          triggerCountdownAlertAnimation(5);
+        }
+      } else if (totalSec <= 900) {
+        iconEl.textContent = "⏰";
+        label.textContent = "WARMING-UP BEZIG";
+        label.className = "text-[10px] font-extrabold uppercase tracking-wider text-amber-300";
+        subText.textContent = "Minder dan 15 minuten tot de aftrap";
+        const key15 = `${matchKeyBase}_15m`;
+        if (!triggeredCountdownAlerts.has(key15) && totalSec >= 840) {
+          triggeredCountdownAlerts.add(key15);
+          triggerCountdownAlertAnimation(15);
+        }
+      } else {
+        iconEl.textContent = "⏳";
+        label.textContent = "Aftrap over";
+        label.className = "text-[10px] font-extrabold uppercase tracking-wider text-amber-300";
+        const fDate = formatMatchDate(state.matchDate);
+        const fTime = formatMatchTime(state.matchTime);
+        subText.textContent = [fDate, fTime].filter(Boolean).join(" om ");
+      }
+    }
+
+    setInterval(updateCountdownDisplay, 1000);
+
+    // ==============================================
+    // LALIGA FULLSCREEN MATCHDAY INTRO (1X PER DAG)
+    // ==============================================
+    let laligaIntroTimer = null;
+    let laligaIntroCheckedThisLoad = false;
+
+    function buildIntroLogoHtml(logoData, fallbackText) {
+      if (logoData) {
+        return `<img src="${logoData}" class="w-full h-full object-contain rounded-2xl bg-white p-2" />`;
+      }
+      return `<span class="font-black text-2xl sm:text-3xl text-white tracking-wider">${fallbackText}</span>`;
+    }
+
+    function showLaligaMatchIntro() {
+      const overlay = document.getElementById("laligaIntroOverlay");
+      if (!overlay) return;
+
+      const isHome = state.isHomeMatch !== false;
+      const hKit = state.homeKit || { shirt: "#dc2626" };
+      const aKit = state.awayKit || { shirt: "#2563eb" };
+      const hInfo = getKitColorObj(hKit.shirt, "red");
+      const aInfo = getKitColorObj(aKit.shirt, "blue");
+
+      const leftInfo = isHome ? hInfo : aInfo;
+      const rightInfo = isHome ? aInfo : hInfo;
+
+      const bgEl = document.getElementById("laligaIntroBg");
+      if (bgEl) {
+        bgEl.style.background = `linear-gradient(115deg, ${leftInfo.dark} 0%, ${leftInfo.hex} 46%, ${rightInfo.hex} 54%, ${rightInfo.dark} 100%)`;
+      }
+
+      const leftName = isHome ? state.homeName : state.awayName;
+      const rightName = isHome ? state.awayName : state.homeName;
+      const leftLogo = isHome ? state.homeLogo : state.awayLogo;
+      const rightLogo = isHome ? state.awayLogo : state.homeLogo;
+      const leftFallback = isHome ? "JK" : "TEG";
+      const rightFallback = isHome ? "TEG" : "JK";
+
+      document.getElementById("laligaLeftLogo").innerHTML = buildIntroLogoHtml(leftLogo, leftFallback);
+      document.getElementById("laligaRightLogo").innerHTML = buildIntroLogoHtml(rightLogo, rightFallback);
+      document.getElementById("laligaLeftName").textContent = leftName;
+      document.getElementById("laligaRightName").textContent = rightName;
+      document.getElementById("laligaLeftBadge").textContent = isHome ? "🏠 THUIS • ONS TEAM" : "🏠 THUIS";
+      document.getElementById("laligaRightBadge").textContent = isHome ? "🚌 UIT" : "🚌 UIT • ONS TEAM";
+
+      const metaParts = [];
+      const fDate = formatMatchDate(state.matchDate);
+      const fTime = formatMatchTime(state.matchTime);
+      if (fDate) metaParts.push(`📅 ${fDate}`);
+      if (fTime) metaParts.push(`🕒 ${fTime}`);
+      if (state.matchLocation) metaParts.push(`📍 ${state.matchLocation}`);
+      document.getElementById("laligaIntroMeta").textContent = metaParts.join("  •  ") || "Jonge Kracht JO11-2 Live";
+
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+      void overlay.offsetWidth;
+      overlay.classList.add("laliga-intro-active");
+
+      if (laligaIntroTimer) clearTimeout(laligaIntroTimer);
+      laligaIntroTimer = setTimeout(dismissLaligaIntro, 4550);
+    }
+
+    function dismissLaligaIntro() {
+      const overlay = document.getElementById("laligaIntroOverlay");
+      if (!overlay) return;
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex", "laliga-intro-active");
+      if (laligaIntroTimer) {
+        clearTimeout(laligaIntroTimer);
+        laligaIntroTimer = null;
+      }
+    }
+
+    function maybeShowDailyLaligaIntro() {
+      if (laligaIntroCheckedThisLoad || archiveMode) return;
+      laligaIntroCheckedThisLoad = true;
+      try {
+        const todayKey = "jk_live_intro_seen_" + localDateStr();
+        if (localStorage.getItem(todayKey) === "1") return;
+        localStorage.setItem(todayKey, "1");
+        showLaligaMatchIntro();
+      } catch (e) {
+        showLaligaMatchIntro();
+      }
+    }
+
+    // ==============================================
+    // PUSH NOTIFICATIES (FOTMOB-STIJL) MET AAN/UIT KNOP
+    // ==============================================
+    let pushEnabled = false;
+    let knownEventCountForPush = null;
+    let knownPeriodForPush = null;
+    let fotmobToastTimer = null;
+
+    function updatePushToggleUI() {
+      const btn = document.getElementById("pushToggleBtn");
+      const icon = document.getElementById("pushToggleIcon");
+      if (!btn || !icon) return;
+      if (pushEnabled) {
+        icon.textContent = "🔔";
+        btn.className = "text-xs font-bold bg-emerald-500 text-neutral-950 border border-emerald-300 px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm";
+        btn.title = "Live meldingen staan AAN (klik om uit te zetten)";
+      } else {
+        icon.textContent = "🔕";
+        btn.className = "text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg flex items-center gap-1";
+        btn.title = "Live meldingen staan UIT (klik om aan te zetten)";
+      }
+    }
+
+    (function initPushPreference() {
+      try {
+        const saved = localStorage.getItem("jk_live_push_enabled");
+        if (saved === "1") {
+          pushEnabled = true;
+        }
+      } catch (e) {}
+      updatePushToggleUI();
+    })();
+
+    async function togglePushNotifications() {
+      unlockAudio();
+      if (!pushEnabled) {
+        if ("Notification" in window && Notification.permission === "default") {
+          try {
+            await Notification.requestPermission();
+          } catch (e) {}
+        }
+        pushEnabled = true;
+        try { localStorage.setItem("jk_live_push_enabled", "1"); } catch (e) {}
+        updatePushToggleUI();
+        showFotmobToast(
+          "🔔 Live meldingen ingeschakeld",
+          "Je krijgt nu FotMob-stijl updates bij goals, wissels & rust.",
+          "🔔"
+        );
+      } else {
+        pushEnabled = false;
+        try { localStorage.setItem("jk_live_push_enabled", "0"); } catch (e) {}
+        updatePushToggleUI();
+        showFotmobToast(
+          "🔕 Live meldingen uitgeschakeld",
+          "Je ontvangt geen pop-up meldingen meer.",
+          "🔕"
+        );
+      }
+    }
+
+    function showFotmobToast(title, body, icon = "⚽") {
+      const banner = document.getElementById("fotmobPushBanner");
+      const card = document.getElementById("fotmobPushCard");
+      const titleEl = document.getElementById("fotmobPushTitle");
+      const bodyEl = document.getElementById("fotmobPushBody");
+      const iconEl = document.getElementById("fotmobPushIcon");
+      const timeEl = document.getElementById("fotmobPushTime");
+      if (!banner || !card) return;
+
+      titleEl.textContent = title;
+      bodyEl.textContent = body;
+      iconEl.textContent = icon;
+      const now = new Date();
+      timeEl.textContent = now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
+
+      banner.classList.remove("hidden");
+      card.classList.remove("fotmob-toast-anim");
+      void card.offsetWidth;
+      card.classList.add("fotmob-toast-anim");
+
+      if (fotmobToastTimer) clearTimeout(fotmobToastTimer);
+      fotmobToastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 4700);
+    }
+
+    function sendFotmobNotification(title, body, icon = "⚽") {
+      if (!pushEnabled) return;
+
+      showFotmobToast(title, body, icon);
+
+      if ("Notification" in window && Notification.permission === "granted") {
+        try {
+          const n = new Notification(title, {
+            body,
+            tag: "jongekracht-live-update",
+            renotify: true
+          });
+          setTimeout(() => n.close(), 6000);
+        } catch (e) {}
+      }
+    }
+
+    function handlePushUpdatesOnSnapshot() {
+      const eventsArr = state.events || [];
+      if (knownEventCountForPush === null) {
+        knownEventCountForPush = eventsArr.length;
+        knownPeriodForPush = state.period;
+        return;
+      }
+
+      if (eventsArr.length > knownEventCountForPush) {
+        const latest = eventsArr[eventsArr.length - 1];
+        if (latest) {
+          const scoreLine = formatMatchScoreline();
+          const minPrefix = latest.minute ? `${latest.minute}' • ` : "";
+          let pushTitle = `${minPrefix}${latest.title}`;
+          let pushBody = latest.player ? `${latest.player} (${scoreLine})` : scoreLine;
+
+          if (latest.icon === "⚽") {
+            pushTitle = `⚽ GOAL! ${scoreLine}`;
+            pushBody = latest.player ? `${minPrefix}${latest.player}` : `${minPrefix}${latest.title}`;
+          } else if (latest.icon === "🔄") {
+            pushTitle = `🔄 Wissel • ${state.homeName}`;
+            pushBody = `${minPrefix}${latest.player || latest.title}`;
+          } else if (latest.icon === "🍊") {
+            pushTitle = `🍊 Rust • ${scoreLine}`;
+            pushBody = "Eerste helft zit erop!";
+          } else if (latest.icon === "🏁") {
+            pushTitle = `🏁 Eindstand • ${scoreLine}`;
+            pushBody = "De wedstrijd is afgelopen!";
+          }
+
+          sendFotmobNotification(pushTitle, pushBody, latest.icon || "⚽");
+        }
+      }
+
+      knownEventCountForPush = eventsArr.length;
+      knownPeriodForPush = state.period;
+    }
+
   </script>
 </body>
 </html>
