@@ -622,17 +622,6 @@
     }
     .bell-ring-anim { display: inline-block; transform-origin: top center; animation: bellRing 1.1s ease-in-out infinite; }
 
-    /* FOTMOB STYLE LIVE PUSH TOAST */
-    @keyframes fotmobToastIn {
-      0% { transform: translateY(-130%) scale(0.94); opacity: 0; }
-      14% { transform: translateY(0) scale(1); opacity: 1; }
-      86% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(-130%) scale(0.95); opacity: 0; }
-    }
-    .fotmob-toast-anim {
-      animation: fotmobToastIn 4.6s cubic-bezier(.22,1,.36,1) forwards;
-    }
-
     input[type="date"], input[type="time"] { color-scheme: dark; }
     html.light-theme input[type="date"], html.light-theme input[type="time"] { color-scheme: light; }
   </style>
@@ -658,10 +647,6 @@
       <button id="themeToggleBtn" onclick="toggleTheme()" title="Lichte / donkere modus"
         class="text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg">
         ☀️
-      </button>
-      <button id="pushToggleBtn" onclick="togglePushNotifications()" title="Live meldingen (FotMob-stijl) aan/uit"
-        class="text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg flex items-center gap-1">
-        <span id="pushToggleIcon">🔕</span>
       </button>
       <button id="soundToggleBtn" onclick="toggleSound()" title="Geluid aan/uit"
         class="text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg">
@@ -1324,23 +1309,6 @@
         <p id="cdAlertBadge" class="text-[10px] font-black uppercase tracking-widest text-amber-100">BIJNA AFTRAP!</p>
         <p id="cdAlertTitle" class="text-base font-black leading-tight drop-shadow">Nog 15 minuten tot de aftrap!</p>
         <p id="cdAlertSub" class="text-[11px] font-bold text-white/90 truncate mt-0.5"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- FOTMOB STIJL IN-APP PUSH NOTIFICATIE BANNER -->
-  <div id="fotmobPushBanner" class="fixed top-3 left-1/2 -translate-x-1/2 z-[65] w-[94%] max-w-sm hidden pointer-events-none">
-    <div id="fotmobPushCard" class="bg-neutral-900/95 backdrop-blur-md text-white border border-white/20 rounded-2xl p-3 shadow-[0_12px_32px_rgba(0,0,0,0.65)] flex items-center gap-3">
-      <div id="fotmobPushIcon" class="w-10 h-10 rounded-xl bg-red-600 flex items-center justify-center text-lg font-black shrink-0 shadow">
-        ⚽
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">JONGE KRACHT LIVE</span>
-          <span id="fotmobPushTime" class="text-[10px] font-bold text-neutral-400">Nu</span>
-        </div>
-        <p id="fotmobPushTitle" class="text-xs font-extrabold text-white truncate mt-0.5"></p>
-        <p id="fotmobPushBody" class="text-[11px] font-medium text-neutral-300 truncate"></p>
       </div>
     </div>
   </div>
@@ -2943,7 +2911,6 @@
         }
         renderUI();
         maybeShowDailyLaligaIntro();
-        handlePushUpdatesOnSnapshot();
       } else if (isControl) {
         matchRef.set(state);
       }
@@ -5862,11 +5829,6 @@
       card.classList.add("anim-countdown-alert");
 
       playEventSound("countdown_warn");
-      sendFotmobNotification(
-        isFive ? "⏰ Nog 5 min tot de aftrap!" : "⏰ Nog 15 min tot de aftrap!",
-        `${state.homeName} - ${state.awayName}${state.matchTime ? " (" + state.matchTime + ")" : ""}`,
-        "⏰"
-      );
 
       if (countdownAlertTimer) clearTimeout(countdownAlertTimer);
       countdownAlertTimer = setTimeout(() => {
@@ -6030,148 +5992,6 @@
       } catch (e) {
         showLaligaMatchIntro();
       }
-    }
-
-    // ==============================================
-    // PUSH NOTIFICATIES (FOTMOB-STIJL) MET AAN/UIT KNOP
-    // ==============================================
-    let pushEnabled = false;
-    let knownEventCountForPush = null;
-    let knownPeriodForPush = null;
-    let fotmobToastTimer = null;
-
-    function updatePushToggleUI() {
-      const btn = document.getElementById("pushToggleBtn");
-      const icon = document.getElementById("pushToggleIcon");
-      if (!btn || !icon) return;
-      if (pushEnabled) {
-        icon.textContent = "🔔";
-        btn.className = "text-xs font-bold bg-emerald-500 text-neutral-950 border border-emerald-300 px-2.5 py-1.5 rounded-lg flex items-center gap-1 shadow-sm";
-        btn.title = "Live meldingen staan AAN (klik om uit te zetten)";
-      } else {
-        icon.textContent = "🔕";
-        btn.className = "text-xs font-bold bg-white/15 hover:bg-white/25 border border-white/30 px-2.5 py-1.5 rounded-lg flex items-center gap-1";
-        btn.title = "Live meldingen staan UIT (klik om aan te zetten)";
-      }
-    }
-
-    (function initPushPreference() {
-      try {
-        const saved = localStorage.getItem("jk_live_push_enabled");
-        if (saved === "1") {
-          pushEnabled = true;
-        }
-      } catch (e) {}
-      updatePushToggleUI();
-    })();
-
-    async function togglePushNotifications() {
-      unlockAudio();
-      if (!pushEnabled) {
-        if ("Notification" in window && Notification.permission === "default") {
-          try {
-            await Notification.requestPermission();
-          } catch (e) {}
-        }
-        pushEnabled = true;
-        try { localStorage.setItem("jk_live_push_enabled", "1"); } catch (e) {}
-        updatePushToggleUI();
-        showFotmobToast(
-          "🔔 Live meldingen ingeschakeld",
-          "Je krijgt nu FotMob-stijl updates bij goals, wissels & rust.",
-          "🔔"
-        );
-      } else {
-        pushEnabled = false;
-        try { localStorage.setItem("jk_live_push_enabled", "0"); } catch (e) {}
-        updatePushToggleUI();
-        showFotmobToast(
-          "🔕 Live meldingen uitgeschakeld",
-          "Je ontvangt geen pop-up meldingen meer.",
-          "🔕"
-        );
-      }
-    }
-
-    function showFotmobToast(title, body, icon = "⚽") {
-      const banner = document.getElementById("fotmobPushBanner");
-      const card = document.getElementById("fotmobPushCard");
-      const titleEl = document.getElementById("fotmobPushTitle");
-      const bodyEl = document.getElementById("fotmobPushBody");
-      const iconEl = document.getElementById("fotmobPushIcon");
-      const timeEl = document.getElementById("fotmobPushTime");
-      if (!banner || !card) return;
-
-      titleEl.textContent = title;
-      bodyEl.textContent = body;
-      iconEl.textContent = icon;
-      const now = new Date();
-      timeEl.textContent = now.toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit" });
-
-      banner.classList.remove("hidden");
-      card.classList.remove("fotmob-toast-anim");
-      void card.offsetWidth;
-      card.classList.add("fotmob-toast-anim");
-
-      if (fotmobToastTimer) clearTimeout(fotmobToastTimer);
-      fotmobToastTimer = setTimeout(() => {
-        banner.classList.add("hidden");
-      }, 4700);
-    }
-
-    function sendFotmobNotification(title, body, icon = "⚽") {
-      if (!pushEnabled) return;
-
-      showFotmobToast(title, body, icon);
-
-      if ("Notification" in window && Notification.permission === "granted") {
-        try {
-          const n = new Notification(title, {
-            body,
-            tag: "jongekracht-live-update",
-            renotify: true
-          });
-          setTimeout(() => n.close(), 6000);
-        } catch (e) {}
-      }
-    }
-
-    function handlePushUpdatesOnSnapshot() {
-      const eventsArr = state.events || [];
-      if (knownEventCountForPush === null) {
-        knownEventCountForPush = eventsArr.length;
-        knownPeriodForPush = state.period;
-        return;
-      }
-
-      if (eventsArr.length > knownEventCountForPush) {
-        const latest = eventsArr[eventsArr.length - 1];
-        if (latest) {
-          const scoreLine = formatMatchScoreline();
-          const minPrefix = latest.minute ? `${latest.minute}' • ` : "";
-          let pushTitle = `${minPrefix}${latest.title}`;
-          let pushBody = latest.player ? `${latest.player} (${scoreLine})` : scoreLine;
-
-          if (latest.icon === "⚽") {
-            pushTitle = `⚽ GOAL! ${scoreLine}`;
-            pushBody = latest.player ? `${minPrefix}${latest.player}` : `${minPrefix}${latest.title}`;
-          } else if (latest.icon === "🔄") {
-            pushTitle = `🔄 Wissel • ${state.homeName}`;
-            pushBody = `${minPrefix}${latest.player || latest.title}`;
-          } else if (latest.icon === "🍊") {
-            pushTitle = `🍊 Rust • ${scoreLine}`;
-            pushBody = "Eerste helft zit erop!";
-          } else if (latest.icon === "🏁") {
-            pushTitle = `🏁 Eindstand • ${scoreLine}`;
-            pushBody = "De wedstrijd is afgelopen!";
-          }
-
-          sendFotmobNotification(pushTitle, pushBody, latest.icon || "⚽");
-        }
-      }
-
-      knownEventCountForPush = eventsArr.length;
-      knownPeriodForPush = state.period;
     }
 
   </script>
