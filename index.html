@@ -4749,7 +4749,7 @@
               ${personRow(R, "⚽", col, scorerName, og ? "Eigen doelpunt" : pen ? "Penalty" : "Doelpunt")}
               ${assist ? personRow(R, "👟", "#3f3f46", assist, "Assist") : ""}
             </div>`;
-          caption = `${scoreLine(idx)}.` + (scorer && !og ? ` ${scorer} scoort` + (assist ? `, assist van ${assist}.` : ".") : "");
+          caption = scorer && !og ? `${scorer} scoort` + (assist ? `, assist van ${assist}` : "") : "";
         } else if (isSub) {
           header = "Wissel";
           logo = logoFor(isHome);
