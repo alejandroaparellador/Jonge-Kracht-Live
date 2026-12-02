@@ -16,7 +16,13 @@
       }
       var root = document.documentElement;
       try {
-        if (localStorage.getItem("jk_live_theme") === "light") root.classList.add("light-theme");
+        var tm = localStorage.getItem("jk_live_theme_mode");
+        if (tm !== "light" && tm !== "dark") tm = "system";
+        var isLight = tm === "light" || (tm === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches);
+        if (isLight) root.classList.add("light-theme");
+        root.style.colorScheme = isLight ? "light" : "dark";
+        var tc = document.querySelector('meta[name="theme-color"]');
+        if (tc) tc.setAttribute("content", isLight ? "#dc2626" : "#b91c1c");
         var motion = localStorage.getItem("jk_live_motion");
         var prefersLess = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (motion === "off" || (motion === null && prefersLess)) root.classList.add("reduce-motion");
@@ -68,7 +74,11 @@
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://jongekrachtjo1102jm-default-rtdb.europe-west1.firebasedatabase.app" />
   <style>
+    /* ==============================================
+       TEMA — variables (oscuro = base, claro = html.light-theme)
+       ============================================== */
     :root {
+      color-scheme: dark;
       --bg-page: #000000;
       --bg-card: #0a0a0a;
       --bg-surface: #171717;
@@ -80,19 +90,59 @@
       --text-sub: #d4d4d4;
       --text-muted: #a3a3a3;
       --text-faint: #737373;
+
+      /* Tarjetas del comentario en vivo (estilo FotMob) */
+      --ev-card: #1c1c1f;
+      --ev-pause: #2b2b30;
+      --ev-inner: rgba(255, 255, 255, 0.09);
+      --ev-inner-border: rgba(255, 255, 255, 0.07);
+      --ev-text: #ffffff;
+      --ev-text-sub: #d4d4d8;
+      --ev-text-faint: #a1a1aa;
+      --ev-border: rgba(255, 255, 255, 0.06);
+      --ev-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      --ev-pill-bg: #3f3f46;
+      --ev-pill-text: #ffffff;
+      --ev-goal-top: 88%;
+      --ev-goal-mid: 52%;
+      --ev-miss-top: #3b4f6b;
+      --ev-miss-mid: #2a3648;
+      --ev-red-top: #b91c1c;
+      --ev-group-line: #3f3f46;
+      --ev-group-border: #262626;
     }
     html.light-theme {
-      --bg-page: #f1f5f9;
+      color-scheme: light;
+      --bg-page: #eceff4;
       --bg-card: #ffffff;
-      --bg-surface: #f8fafc;
-      --bg-surface-hover: #e2e8f0;
+      --bg-surface: #f4f6fa;
+      --bg-surface-hover: #e6eaf1;
       --bg-event-fade: #ffffff;
-      --border-main: #e2e8f0;
-      --border-sub: #cbd5e1;
-      --text-main: #0f172a;
-      --text-sub: #334155;
-      --text-muted: #64748b;
-      --text-faint: #94a3b8;
+      --border-main: #dde2ea;
+      --border-sub: #c8cfdb;
+      --text-main: #131722;
+      --text-sub: #364152;
+      --text-muted: #5b667a;
+      --text-faint: #8b95a7;
+
+      --ev-card: #ffffff;
+      --ev-pause: #e9edf3;
+      --ev-inner: rgba(255, 255, 255, 0.72);
+      --ev-inner-border: rgba(19, 23, 34, 0.06);
+      --ev-text: #131722;
+      --ev-text-sub: #364152;
+      --ev-text-faint: #5b667a;
+      --ev-border: rgba(19, 23, 34, 0.07);
+      --ev-shadow: 0 1px 3px rgba(19, 23, 34, 0.10), 0 4px 14px rgba(19, 23, 34, 0.05);
+      --ev-pill-bg: #e3e7ee;
+      --ev-pill-text: #243044;
+      --ev-goal-top: 42%;
+      --ev-goal-mid: 22%;
+      --ev-miss-top: #c9d6e8;
+      --ev-miss-mid: #e4ebf5;
+      --ev-red-top: #f4b8bd;
+      --ev-group-line: #cfd6e1;
+      --ev-group-border: #dde2ea;
     }
 
     body {
@@ -104,27 +154,51 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Light mode adaptive overrides for dark Tailwind utility classes */
+    /* ----------------------------------------------
+       MODO CLARO — paleta completa para las clases oscuras de Tailwind
+       Superficies: página gris azulado, tarjetas blancas, campos gris muy claro
+       ---------------------------------------------------------------- */
     html.light-theme .bg-neutral-950 { background-color: #ffffff !important; }
-    html.light-theme .bg-neutral-900 { background-color: #f1f5f9 !important; }
-    html.light-theme .bg-neutral-800 { background-color: #e2e8f0 !important; }
-    html.light-theme .hover\:bg-neutral-800:hover { background-color: #cbd5e1 !important; }
-    html.light-theme .hover\:bg-neutral-700:hover { background-color: #cbd5e1 !important; }
-    html.light-theme .border-neutral-800 { border-color: #e2e8f0 !important; }
-    html.light-theme .border-neutral-700 { border-color: #cbd5e1 !important; }
-    html.light-theme .border-neutral-600 { border-color: #94a3b8 !important; }
-    html.light-theme .divide-neutral-800 > :not([hidden]) ~ :not([hidden]) { border-color: #e2e8f0 !important; }
+    html.light-theme .bg-neutral-950\/90 { background-color: rgba(255, 255, 255, 0.92) !important; }
+    html.light-theme .bg-neutral-900 { background-color: #f4f6fa !important; }
+    html.light-theme .bg-neutral-900\/90 { background-color: rgba(244, 246, 250, 0.94) !important; }
+    html.light-theme .bg-neutral-800 { background-color: #e6eaf1 !important; }
+    html.light-theme .bg-neutral-800\/90 { background-color: rgba(230, 234, 241, 0.94) !important; }
+    html.light-theme .bg-neutral-700 { background-color: #d5dbe6 !important; }
+    html.light-theme .hover\:bg-neutral-800:hover { background-color: #d9dfea !important; }
+    html.light-theme .hover\:bg-neutral-700:hover { background-color: #cbd3e0 !important; }
+    html.light-theme .border-neutral-800 { border-color: #dde2ea !important; }
+    html.light-theme .border-neutral-800\/70 { border-color: rgba(221, 226, 234, 0.8) !important; }
+    html.light-theme .border-neutral-700 { border-color: #c8cfdb !important; }
+    html.light-theme .border-neutral-600 { border-color: #aab3c3 !important; }
+    html.light-theme .border-neutral-600\/70 { border-color: rgba(170, 179, 195, 0.7) !important; }
+    html.light-theme .divide-neutral-800 > :not([hidden]) ~ :not([hidden]) { border-color: #dde2ea !important; }
+    html.light-theme .shadow-xl,
+    html.light-theme .shadow-2xl { box-shadow: 0 1px 2px rgba(19, 23, 34, 0.06), 0 8px 24px rgba(19, 23, 34, 0.08) !important; }
 
-    html.light-theme .text-neutral-100 { color: #0f172a !important; }
-    html.light-theme .text-neutral-200 { color: #1e293b !important; }
-    html.light-theme .text-neutral-300 { color: #334155 !important; }
-    html.light-theme .text-neutral-400 { color: #64748b !important; }
-    html.light-theme .text-neutral-500 { color: #64748b !important; }
+    html.light-theme .text-neutral-50,
+    html.light-theme .text-neutral-100 { color: #131722 !important; }
+    html.light-theme .text-neutral-200 { color: #1f2937 !important; }
+    html.light-theme .text-neutral-300 { color: #364152 !important; }
+    html.light-theme .text-neutral-400 { color: #5b667a !important; }
+    html.light-theme .text-neutral-500 { color: #6b7589 !important; }
+    html.light-theme .text-neutral-700 { color: #364152 !important; }
+    html.light-theme .hover\:text-neutral-300:hover,
+    html.light-theme .hover\:text-neutral-200:hover { color: #131722 !important; }
+    html.light-theme .placeholder-neutral-500::placeholder,
+    html.light-theme .placeholder-neutral-600::placeholder { color: #8b95a7 !important; }
+    html.light-theme input,
+    html.light-theme select,
+    html.light-theme textarea { color: #131722; }
+    html.light-theme input.text-white,
+    html.light-theme select.text-white,
+    html.light-theme textarea.text-white { color: #131722 !important; }
 
-    /* Keep dark text inside light-theme containers while preserving white text on scoreboard & colored pills */
+    /* Texto blanco → tinta oscura dentro de tarjetas y pop-ups (el marcador, el campo y los botones de color se quedan blancos) */
     html.light-theme section:not(#scoreboardSection):not(#pitchCard) .text-white,
     html.light-theme #controlPanel .bg-neutral-900 .text-white,
     html.light-theme #controlPanel .bg-neutral-800 .text-white,
+    html.light-theme #appMenu .text-white,
     html.light-theme #clockEditModal .text-white,
     html.light-theme #editEventModal .text-white,
     html.light-theme #benchGoalWarningModal .text-white,
@@ -134,69 +208,146 @@
     html.light-theme #penaltyModal .text-white,
     html.light-theme #coachModal .text-white,
     html.light-theme #whatsappFallbackModal .text-white,
+    html.light-theme #teamsModal .text-white,
     html.light-theme #archiveModal .text-white {
-      color: #0f172a !important;
+      color: #131722 !important;
     }
+    html.light-theme section:not(#scoreboardSection):not(#pitchCard) .text-white\/90,
+    html.light-theme section:not(#scoreboardSection):not(#pitchCard) .text-white\/80,
+    html.light-theme section:not(#scoreboardSection):not(#pitchCard) .text-white\/75 { color: #364152 !important; }
 
-    /* Restore true white text on solid colored buttons/pills in light mode */
+    /* Lo que debe seguir blanco encima de fondos de color */
     html.light-theme .bg-red-700,
     html.light-theme .bg-red-700 .text-white,
     html.light-theme .bg-red-600,
+    html.light-theme .bg-red-600.text-white,
+    html.light-theme .bg-red-500,
     html.light-theme .bg-emerald-600,
+    html.light-theme .bg-emerald-700,
     html.light-theme .bg-rose-700,
     html.light-theme .bg-sky-600,
     html.light-theme .bg-neutral-700.text-white,
     html.light-theme .bg-neutral-800.text-white.ring-2,
     html.light-theme #pitchCard .bg-neutral-950\/90,
-    html.light-theme #pitchCard .bg-neutral-950\/90.text-white {
+    html.light-theme #pitchCard .bg-neutral-950\/90.text-white,
+    html.light-theme #scoreboardSection .text-white,
+    html.light-theme #pitchCard .text-white {
       color: #ffffff !important;
     }
-    html.light-theme #pitchCard .bg-neutral-950\/90 {
-      background-color: rgba(15, 23, 42, 0.9) !important;
-    }
+    html.light-theme #pitchCard .bg-neutral-950\/90 { background-color: rgba(10, 14, 22, 0.82) !important; }
+    html.light-theme .bg-amber-400,
+    html.light-theme .bg-amber-500 { color: #1c1400; }
 
-    /* Tinted cards/badges in light mode for crisp contrast */
-    html.light-theme .bg-red-950\/70 { background-color: #fef2f2 !important; }
-    html.light-theme .bg-red-950\/40 { background-color: #fef2f2 !important; }
-    html.light-theme .bg-red-950\/50 { background-color: #fef2f2 !important; }
-    html.light-theme .bg-red-950\/80 { background-color: #fef2f2 !important; }
-    html.light-theme .bg-red-950 { background-color: #fee2e2 !important; }
+    /* Rojo (marca del club) */
+    html.light-theme .bg-red-950\/80,
+    html.light-theme .bg-red-950\/70,
+    html.light-theme .bg-red-950\/50,
+    html.light-theme .bg-red-950\/40 { background-color: #fdeceb !important; }
+    html.light-theme .bg-red-950 { background-color: #fbd9d8 !important; }
+    html.light-theme .bg-red-900\/60 { background-color: rgba(185, 28, 28, 0.12) !important; }
+    html.light-theme .hover\:bg-red-900\/70:hover,
+    html.light-theme .hover\:bg-red-900\/50:hover { background-color: #f9cfcd !important; }
     html.light-theme .border-red-800,
     html.light-theme .border-red-800\/70,
-    html.light-theme .border-red-900\/60 { border-color: #fecaca !important; }
+    html.light-theme .border-red-900\/60,
+    html.light-theme .border-red-900\/50 { border-color: #f3b8b5 !important; }
     html.light-theme .text-red-400,
     html.light-theme .text-red-300,
     html.light-theme .text-red-200 { color: #b91c1c !important; }
+    html.light-theme #appHeader .text-red-200 { color: #fecaca !important; }
+    html.light-theme #appHeader .text-red-100 { color: #fee2e2 !important; }
+    html.light-theme #appHeader .text-white { color: #ffffff !important; }
+    html.light-theme #appHeader #modeBadge { background-color: rgba(127, 29, 29, 0.55) !important; }
 
+    /* Ámbar / dorado */
     html.light-theme .bg-amber-950\/60,
-    html.light-theme .bg-amber-950\/40 { background-color: #fffbeb !important; }
+    html.light-theme .bg-amber-950\/40 { background-color: #fff6e0 !important; }
+    html.light-theme .bg-amber-500\/20 { background-color: rgba(245, 158, 11, 0.16) !important; }
+    html.light-theme .hover\:bg-amber-950\/60:hover,
+    html.light-theme .hover\:bg-amber-900\/60:hover { background-color: #ffecbd !important; }
     html.light-theme .border-amber-700\/70,
     html.light-theme .border-amber-700\/60,
-    html.light-theme .border-amber-800\/50 { border-color: #fde68a !important; }
-    html.light-theme .text-amber-300,
+    html.light-theme .border-amber-800\/50,
+    html.light-theme .border-amber-500\/40 { border-color: #f3d58a !important; }
     html.light-theme .text-amber-400,
-    html.light-theme .text-amber-200 { color: #b45309 !important; }
-    html.light-theme #soScoreDisplay { color: #d97706 !important; }
+    html.light-theme .text-amber-300,
+    html.light-theme .text-amber-200,
+    html.light-theme .text-amber-100 { color: #9a5b00 !important; }
+    html.light-theme #soScoreDisplay { color: #c2410c !important; }
+    html.light-theme #scoreboardSection .text-amber-300,
+    html.light-theme #countdownBar .text-amber-300 { color: #fcd34d !important; }
 
-    html.light-theme .bg-sky-950\/60 { background-color: #f0f9ff !important; }
-    html.light-theme .border-sky-700\/70 { border-color: #bae6fd !important; }
+    /* Azul cielo */
+    html.light-theme .bg-sky-950\/60 { background-color: #eaf5fd !important; }
+    html.light-theme .hover\:bg-sky-900\/60:hover { background-color: #d5eafa !important; }
+    html.light-theme .bg-sky-900 { background-color: #dbeefb !important; }
+    html.light-theme .border-sky-700\/70 { border-color: #b4d9f2 !important; }
     html.light-theme .text-sky-300,
-    html.light-theme .text-sky-200 { color: #0369a1 !important; }
+    html.light-theme .text-sky-200,
+    html.light-theme .text-sky-100 { color: #075985 !important; }
+    html.light-theme #archiveBackBtn { color: #ffffff !important; }
 
+    /* Verde */
     html.light-theme .bg-emerald-950\/60,
-    html.light-theme .bg-emerald-950\/70 { background-color: #ecfdf5 !important; }
+    html.light-theme .bg-emerald-950\/70 { background-color: #e7f8ef !important; }
+    html.light-theme .hover\:bg-emerald-950\/60:hover,
+    html.light-theme .hover\:bg-emerald-900\/60:hover { background-color: #d2f1e0 !important; }
     html.light-theme .border-emerald-700\/70,
-    html.light-theme .border-emerald-800\/70 { border-color: #a7f3d0 !important; }
+    html.light-theme .border-emerald-800\/70,
+    html.light-theme .border-emerald-900\/60 { border-color: #a6e0c3 !important; }
     html.light-theme .text-emerald-300,
     html.light-theme .text-emerald-400,
     html.light-theme .text-emerald-200 { color: #047857 !important; }
 
-    html.light-theme .bg-rose-950\/70 { background-color: #fff1f2 !important; }
-    html.light-theme .border-rose-800 { border-color: #fecdd3 !important; }
+    /* Rosa */
+    html.light-theme .bg-rose-950\/70 { background-color: #ffeef1 !important; }
+    html.light-theme .hover\:bg-rose-900\/70:hover { background-color: #ffdbe2 !important; }
+    html.light-theme .border-rose-800 { border-color: #f9c0cb !important; }
+    html.light-theme .text-rose-400,
     html.light-theme .text-rose-300,
     html.light-theme .text-rose-200 { color: #be123c !important; }
 
-    html.light-theme .ring-offset-neutral-900 { --tw-ring-offset-color: #f1f5f9 !important; }
+    html.light-theme .ring-offset-neutral-900 { --tw-ring-offset-color: #f4f6fa !important; }
+    html.light-theme #stickyMiniScorebar { border-color: rgba(19, 23, 34, 0.18); }
+
+    /* ----------------------------------------------
+       TARJETAS DEL COMENTARIO EN VIVO (FotMob)
+       Los bloques interiores son TRANSPARENTES para que se vea el degradado
+       ---------------------------------------------------------------- */
+    .ev-card {
+      background: var(--ev-card);
+      border: 1px solid var(--ev-border);
+      box-shadow: var(--ev-shadow);
+      color: var(--ev-text);
+    }
+    .ev-pause { background: var(--ev-pause); }
+    .ev-goal {
+      background:
+        linear-gradient(180deg,
+          color-mix(in srgb, var(--tc) var(--ev-goal-top), var(--ev-card)) 0%,
+          color-mix(in srgb, var(--tc) var(--ev-goal-mid), var(--ev-card)) 22%,
+          var(--ev-card) 70%);
+    }
+    .ev-miss { background: linear-gradient(180deg, var(--ev-miss-top) 0%, var(--ev-miss-mid) 26%, var(--ev-card) 72%); }
+    .ev-red { background: linear-gradient(180deg, var(--ev-red-top) 0%, var(--ev-card) 70%); }
+    .ev-inner {
+      background: var(--ev-inner);
+      border: 1px solid var(--ev-inner-border);
+      -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+    }
+    .ev-card .ev-title { color: var(--ev-text); }
+    html:not(.light-theme) .ev-goal .ev-title { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45); }
+    .ev-card .ev-name { color: var(--ev-text); }
+    .ev-card .ev-sub { color: var(--ev-text-faint); }
+    .ev-card .ev-caption { color: var(--ev-text-sub); }
+    .ev-card .ev-score { color: var(--ev-text); }
+    .ev-assist-ico { background: #52525b; }
+    html.light-theme .ev-assist-ico { background: #8793a8; }
+    .ev-pill-base { background: var(--ev-pill-bg); color: var(--ev-pill-text); }
+    .ev-group { border: 1px solid var(--ev-group-border); }
+    .ev-group-line { background: var(--ev-group-line); }
+    .ev-group-label { color: var(--text-sub); }
 
     .pitch-bg {
       background: repeating-linear-gradient(
@@ -670,6 +821,12 @@
     input[type="date"], input[type="time"] { color-scheme: dark; }
     html.light-theme input[type="date"], html.light-theme input[type="time"] { color-scheme: light; }
 
+    /* Selector de tema en el menú (Sistema / Claro / Oscuro) */
+    .theme-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 2px 4px 6px; border-radius: .85rem; background: rgba(127, 127, 127, .16); }
+    .theme-seg button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .5rem .25rem; border-radius: .65rem; font-size: 11px; font-weight: 800; line-height: 1.1; color: inherit; opacity: .7; transition: background-color .15s, opacity .15s; }
+    .theme-seg button .ts-ico { font-size: 17px; }
+    .theme-seg button[aria-pressed="true"] { background: #dc2626; color: #fff; opacity: 1; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+
     /* ==============================================
        VEILIGE ZONES (notch, Dynamic Island, home-balk)
        ============================================== */
@@ -696,9 +853,7 @@
     #toast { top: calc(var(--header-h) + 10px); }
     .cd-static { left: 50%; top: calc(var(--header-h) + 8px); transform: translateX(-50%); }
 
-    /* Kopbalk blijft rood met witte tekst, ook in lichte modus */
-    html.light-theme #appHeader .text-red-200 { color: #fecaca !important; }
-    html.light-theme #appHeader .text-red-100 { color: #fee2e2 !important; }
+    /* Kopbalk blijft rood met witte tekst, ook in lichte modus (zie tema-blok bovenaan) */
 
     /* Pop-ups passen altijd op het scherm (ook liggend en met de Safari-balk) */
     .modal-overlay {
@@ -1002,7 +1157,11 @@
 
     <div class="menu-sep"></div>
     <div class="menu-title">Instellingen</div>
-    <button type="button" class="menu-item" onclick="toggleTheme()"><span class="mi-icon" id="miThemeIcon">☀️</span><span class="mi-text">Thema</span><span class="mi-state" id="miThemeState">Donker</span></button>
+    <div id="themeSeg" class="theme-seg" role="group" aria-label="Thema">
+      <button type="button" data-mode="system" aria-pressed="true" onclick="setThemeMode('system')"><span class="ts-ico">📱</span>Systeem</button>
+      <button type="button" data-mode="light" aria-pressed="false" onclick="setThemeMode('light')"><span class="ts-ico">☀️</span>Licht</button>
+      <button type="button" data-mode="dark" aria-pressed="false" onclick="setThemeMode('dark')"><span class="ts-ico">🌙</span>Donker</button>
+    </div>
     <button type="button" class="menu-item" onclick="toggleSound()"><span class="mi-icon" id="miSoundIcon">🔊</span><span class="mi-text">Geluid</span><span class="mi-state" id="miSoundState">Aan</span></button>
     <button type="button" class="menu-item" onclick="toggleMotion()"><span class="mi-icon" id="miMotionIcon">✨</span><span class="mi-text">Animaties</span><span class="mi-state" id="miMotionState">Aan</span></button>
 
@@ -2532,39 +2691,50 @@
     // ==============================================
     // LICHTE / DONKERE MODUS (MET OPSLAG)
     // ==============================================
+    // Modo: "system" (por defecto, sigue el móvil), "light" o "dark"
+    let themeMode = "system";
     let isLightTheme = false;
-    function applyTheme(light) {
-      isLightTheme = Boolean(light);
+    const themeMQ = (window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null);
+    function resolveLightTheme(mode) {
+      if (mode === "light") return true;
+      if (mode === "dark") return false;
+      return !!(themeMQ && themeMQ.matches);
+    }
+    function updateThemeSeg() {
+      document.querySelectorAll("#themeSeg button[data-mode]").forEach((b) => {
+        b.setAttribute("aria-pressed", b.getAttribute("data-mode") === themeMode ? "true" : "false");
+      });
+    }
+    function applyTheme(mode, save) {
+      themeMode = (mode === "light" || mode === "dark") ? mode : "system";
+      isLightTheme = resolveLightTheme(themeMode);
       const root = document.documentElement;
-      const btn = document.getElementById("themeToggleBtn");
-      if (isLightTheme) {
-        root.classList.add("light-theme");
-        if (btn) {
-          btn.textContent = "🌙";
-          btn.title = "Schakel naar donkere modus";
-        }
-      } else {
-        root.classList.remove("light-theme");
-        if (btn) {
-          btn.textContent = "☀️";
-          btn.title = "Schakel naar lichte modus";
-        }
+      root.classList.toggle("light-theme", isLightTheme);
+      root.style.colorScheme = isLightTheme ? "light" : "dark";
+      const tc = document.querySelector('meta[name="theme-color"]');
+      if (tc) tc.setAttribute("content", isLightTheme ? "#dc2626" : "#b91c1c");
+      if (save) {
+        try { localStorage.setItem("jk_live_theme_mode", themeMode); } catch (e) {}
       }
-      try {
-        localStorage.setItem("jk_live_theme", isLightTheme ? "light" : "dark");
-      } catch (e) {}
-      refreshMenuLabels();
+      updateThemeSeg();
     }
-
+    function setThemeMode(mode) {
+      applyTheme(mode, true);
+      const names = { system: "📱 Thema: volgt je telefoon", light: "☀️ Licht thema", dark: "🌙 Donker thema" };
+      showToast(names[themeMode]);
+    }
     function toggleTheme() {
-      applyTheme(!isLightTheme);
+      setThemeMode(themeMode === "system" ? "light" : themeMode === "light" ? "dark" : "system");
     }
-
     (function initSavedTheme() {
-      try {
-        const saved = localStorage.getItem("jk_live_theme");
-        if (saved === "light") applyTheme(true);
-      } catch (e) {}
+      let saved = "system";
+      try { saved = localStorage.getItem("jk_live_theme_mode") || "system"; } catch (e) {}
+      applyTheme(saved, false);
+      const onSystemChange = () => { if (themeMode === "system") applyTheme("system", false); };
+      if (themeMQ) {
+        if (themeMQ.addEventListener) themeMQ.addEventListener("change", onSystemChange);
+        else if (themeMQ.addListener) themeMQ.addListener(onSystemChange);
+      }
     })();
 
     // ==============================================
@@ -4660,17 +4830,17 @@
       const venueHome = state.isHomeMatch !== false;
       const periodNames = { "1E KWART": "1e kwart", "2E KWART": "2e kwart", "3E KWART": "3e kwart", "4E KWART": "4e kwart", "RUST": "Rust", "EINDSTAND": "Eindstand" };
       // ---------- FotMob-stijl ----------
-      const CARD = "#1c1c1f";      // kaart: donkergrijs
-      const INNER = "#2a2a2e";     // binnenvak: iets lichter grijs
-      const PAUSE = "#34343a";     // pauzes / kwartwissels: nog iets lichter
+      // Kleuren komen uit CSS-variabelen (.ev-card, .ev-inner, ...) zodat licht/donker automatisch klopt
       const fixHex = h => (/^#[0-9a-f]{6}$/i.test(String(h || "")) ? h : "#dc2626");
       const homeColor = fixHex(hKit.shirt), awayColor = fixHex(aKit.shirt);
       const fixHexOrEmpty = h => (/^#[0-9a-f]{6}$/i.test(String(h || "")) ? h : "");
-      const isDarkHex = h => {
+      const hexLum = h => {
         const n = parseInt(String(h).slice(1), 16);
         const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-        return (0.299 * r + 0.587 * g + 0.114 * b) < 45;
+        return 0.299 * r + 0.587 * g + 0.114 * b;
       };
+      // Wit of zwart tenue geeft geen bruikbaar verloop: neem dan een neutrale tint
+      const tintFix = h => { const l = hexLum(h); return l > 225 ? "#94a3b8" : l < 35 ? "#475569" : h; };
 
       // Tussenstand na elke gebeurtenis (voor doelpunten en pauzes)
       const scoreAt = [];
@@ -4690,10 +4860,10 @@
       const scoreBoxHtml = idx => {
         const [l, r] = scoreParts(idx);
         return `
-          <div class="mt-2.5 rounded-xl px-3 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm" style="background:${INNER};">
-            <span class="text-right text-xs font-bold text-neutral-100 leading-tight break-words">${esc(leftName)}</span>
-            <span class="font-black text-white text-base tabular-nums whitespace-nowrap">${l} - ${r}</span>
-            <span class="text-left text-xs font-bold text-neutral-100 leading-tight break-words">${esc(rightName)}</span>
+          <div class="ev-inner mt-2.5 rounded-xl px-3 py-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-sm">
+            <span class="ev-name text-right text-xs font-bold leading-tight break-words">${esc(leftName)}</span>
+            <span class="ev-score font-black text-base tabular-nums whitespace-nowrap">${l} - ${r}</span>
+            <span class="ev-name text-left text-xs font-bold leading-tight break-words">${esc(rightName)}</span>
           </div>`;
       };
       const qName = p => ({ "1E KWART": "1e kwart", "2E KWART": "2e kwart", "3E KWART": "3e kwart", "4E KWART": "4e kwart" })[p] || String(p || "").toLowerCase();
@@ -4707,10 +4877,10 @@
       // Eén regel in het binnenvak: rond icoon + naam + klein label
       const personRow = (R, icon, iconBg, name, label) => `
         <div class="flex items-center gap-2.5 min-w-0 ${R ? "flex-row-reverse text-right" : ""}">
-          <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0" style="background:${iconBg};">${icon}</span>
+          <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 ${iconBg === "assist" ? "ev-assist-ico" : ""}" ${iconBg === "assist" ? "" : `style="background:${iconBg};"`}>${icon}</span>
           <span class="min-w-0 flex flex-col leading-tight">
-            <span class="text-sm font-bold text-white truncate">${esc(name)}</span>
-            <span class="text-[10px] font-semibold text-neutral-400">${esc(label)}</span>
+            <span class="ev-name text-sm font-bold truncate">${esc(name)}</span>
+            <span class="ev-sub text-[10px] font-semibold">${esc(label)}</span>
           </span>
         </div>`;
 
@@ -4728,13 +4898,16 @@
         const side = (isHome || isCoach) ? ourSide : isAway ? (venueHome ? "right" : "left") : "center";
         const R = side === "right";
 
-        let bg = CARD, pill = `background:#3f3f46;color:#fff;`, header = title, body = "", caption = String(ev.player || ""), logo = "";
-        let isPause = false, cardBorder = "", pillBorder = "";
+        let cardCls = "", cardStyle = "", pill = "", pillCls = "ev-pill-base", header = title, body = "", caption = String(ev.player || ""), logo = "";
+        let isPause = false, pillBorder = "";
+        const isMiss = !isGoal && !isSub && (isHome || isAway) && /PENALTY\s+(GEMIST|GEKEERD)/i.test(title);
 
         if (isGoal) {
-          const col = isHome ? homeColor : awayColor;
-          bg = `linear-gradient(180deg, ${col} 0%, ${col}cc 12%, ${CARD} 62%)`;
-          pill = `background:${col};color:#fff;border:1px solid ${pillBorder || "rgba(255,255,255,0.35)"};`;
+          const col = tintFix(isHome ? homeColor : awayColor);
+          cardCls = "ev-goal";
+          cardStyle = `--tc:${col};`;
+          pillCls = "";
+          pill = `background:${col};color:#fff;border:1px solid ${pillBorder || "rgba(255,255,255,0.45)"};`;
           const pen = /PENALTY/i.test(title);
           const og = /EIGEN DOELPUNT/i.test(title);
           header = pen ? "Penalty benut!" : "Doelpunt!";
@@ -4745,9 +4918,9 @@
           const scorer = raw.replace(/\(assist:[^)]+\)/gi, "").replace(/\(pen[^)]*\)/gi, "").replace(/^penalty$/i, "").trim();
           const scorerName = scorer || (isHome ? state.homeName : state.awayName);
           body = `
-            <div class="mt-2.5 rounded-xl px-3 py-2 space-y-2" style="background:${INNER};">
+            <div class="ev-inner mt-2.5 rounded-xl px-3 py-2 space-y-2">
               ${personRow(R, "⚽", col, scorerName, og ? "Eigen doelpunt" : pen ? "Penalty" : "Doelpunt")}
-              ${assist ? personRow(R, "👟", "#3f3f46", assist, "Assist") : ""}
+              ${assist ? personRow(R, "👟", "assist", assist, "Assist") : ""}
             </div>`;
           caption = scorer && !og ? `${scorer} scoort` + (assist ? `, assist van ${assist}` : "") : "";
         } else if (isSub) {
@@ -4760,7 +4933,7 @@
           const out = outM ? outM[1].trim() : "";
           if (inn || out) {
             body = `
-              <div class="mt-2.5 rounded-xl px-3 py-2 space-y-2" style="background:${INNER};">
+              <div class="ev-inner mt-2.5 rounded-xl px-3 py-2 space-y-2">
                 ${inn ? personRow(R, `<span class="text-white text-xs font-black">▲</span>`, "#16a34a", inn, "Erin") : ""}
                 ${out ? personRow(R, `<span class="text-white text-xs font-black">▼</span>`, "#dc2626", out, "Eruit") : ""}
               </div>`;
@@ -4769,6 +4942,13 @@
         } else if (isCoach) {
           header = title.replace(/^COACH\s*/i, "Coach ").replace(/Coach (.+)$/, (m, n) => "Coach " + n.charAt(0) + n.slice(1).toLowerCase());
           logo = logoFor(true);
+        } else if (isMiss) {
+          logo = logoFor(isHome);
+          cardCls = "ev-miss";
+          pillCls = "";
+          pill = `background:#46699a;color:#fff;`;
+          header = /GEKEERD/i.test(title) && ev.icon === "🧤" ? "Penalty gekeerd" : "Penalty gemist";
+          caption = String(ev.player || "") || title;
         } else if (isHome || isAway) {
           logo = logoFor(isHome);
           if (/^OPSTELLING/i.test(title)) header = "Opstelling " + qName(title.replace(/^OPSTELLING\s*/i, "")).trim();
@@ -4784,7 +4964,7 @@
           }
           else if (title === "RUST") { header = "Rust"; caption = `Rust: ${scoreLine(idx)}.`; isPause = true; body = scoreBoxHtml(idx); }
           else if (title === "EINDSTAND") { header = "Eindstand"; caption = `Einde wedstrijd: ${scoreLine(idx)}.`; isPause = true; body = scoreBoxHtml(idx); }
-          if (isPause) { bg = PAUSE; pill = `background:#52525b;color:#fff;`; }
+          if (isPause) { cardCls = "ev-pause"; }
         }
 
         const editHtml = (isControl && isEditingEvents) ? `
@@ -4796,16 +4976,16 @@
             </div>` : logo;
         const widthCls = side === "center" ? "" : side === "left" ? "w-[92%] mr-auto" : "w-[92%] ml-auto";
         return `
-          <div style="background:${bg}; background-origin:border-box; ${cardBorder}" class="rounded-2xl p-3.5 border border-white/5 shadow-md ${widthCls} ${R ? "text-right" : ""}">
+          <div style="${cardStyle}" class="ev-card ${cardCls} rounded-2xl p-3.5 ${widthCls} ${R ? "text-right" : ""}">
             <div class="flex items-center justify-between gap-2 ${R ? "flex-row-reverse" : ""}">
               <div class="flex items-center gap-2.5 min-w-0 ${R ? "flex-row-reverse" : ""}">
-                <span style="${pill}" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0">${esc(minuteFormatted)}</span>
-                <span class="text-base font-extrabold text-white truncate">${esc(header)}</span>
+                <span style="${pill}" class="${pillCls} text-xs font-extrabold px-2.5 py-0.5 rounded-full shrink-0">${esc(minuteFormatted)}</span>
+                <span class="ev-title text-base font-extrabold truncate">${esc(header)}</span>
               </div>
               ${editHtml}
             </div>
             ${body}
-            ${caption ? `<p class="mt-2.5 text-xs text-neutral-300 leading-relaxed break-words whitespace-pre-line">${esc(caption)}</p>` : ""}
+            ${caption ? `<p class="ev-caption mt-2.5 text-xs leading-relaxed break-words whitespace-pre-line">${esc(caption)}</p>` : ""}
           </div>
         `;
       };
@@ -4818,11 +4998,11 @@
         if (g && g.period === p) g.items.push(item); else groups.push({ period: p, items: [item] });
       });
       list.innerHTML = groups.map(g => `
-        <div class="rounded-3xl border border-neutral-800 p-2.5 space-y-2.5">
+        <div class="ev-group rounded-3xl p-2.5 space-y-2.5">
           <div class="flex items-center gap-2 px-1">
-            <span class="h-px flex-1 bg-neutral-700"></span>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-300">${esc(periodNames[g.period] || g.period || "")}</span>
-            <span class="h-px flex-1 bg-neutral-700"></span>
+            <span class="ev-group-line h-px flex-1"></span>
+            <span class="ev-group-label text-[10px] font-extrabold uppercase tracking-wider">${esc(periodNames[g.period] || g.period || "")}</span>
+            <span class="ev-group-line h-px flex-1"></span>
           </div>
           ${g.items.map(cardHtml).join("")}
         </div>`).join("");
@@ -7015,8 +7195,7 @@
     function refreshMenuLabels() {
       try {
         const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-        set("miThemeIcon", isLightTheme ? "🌙" : "☀️");
-        set("miThemeState", isLightTheme ? "Licht" : "Donker");
+        updateThemeSeg();
         set("miSoundIcon", soundEnabled ? "🔊" : "🔇");
         set("miSoundState", soundEnabled ? "Aan" : "Uit");
         set("miMotionIcon", reduceMotion ? "💤" : "✨");
