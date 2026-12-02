@@ -343,6 +343,7 @@
     .ev-card .ev-caption { color: var(--ev-text-sub); }
     .ev-card .ev-score { color: var(--ev-text); }
     .ev-assist-ico { background: #52525b; }
+    #pitchCard [data-sel="1"] { box-shadow: 0 0 0 3px #fbbf24, 0 2px 6px rgba(0,0,0,.5); }
     html.light-theme .ev-assist-ico { background: #8793a8; }
     .ev-pill-base { background: var(--ev-pill-bg); color: var(--ev-pill-text); }
     .ev-group { border: 1px solid var(--ev-group-border); }
@@ -1735,7 +1736,10 @@
         <h2 class="font-extrabold text-red-400 text-xs uppercase tracking-wider flex items-center gap-1.5">
           <span>🏟️</span> Opstelling (<span id="pitchPeriodLabel">1E KWART</span>)
         </h2>
-        <span id="pitchFormationBadge" class="text-[11px] font-bold bg-red-950 text-red-300 border border-red-800/70 px-2 py-0.5 rounded-full"></span>
+        <div class="flex items-center gap-1.5">
+          <button id="pitchMoveBtn" type="button" onclick="togglePitchMove()" class="hidden text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full active:scale-95">✋ Verplaats</button>
+          <span id="pitchFormationBadge" class="text-[11px] font-bold bg-red-950 text-red-300 border border-red-800/70 px-2 py-0.5 rounded-full"></span>
+        </div>
       </div>
 
       <div class="pitch-bg rounded-xl border-2 border-emerald-900/60 relative overflow-hidden py-4 px-2 shadow-inner">
@@ -1753,6 +1757,7 @@
         </div>
       </div>
 
+      <p id="pitchMoveHint" class="hidden text-[11px] font-bold text-amber-300 mt-2 px-1">Tik een speler en daarna een andere speler (wisselen) of een lege plek (verplaatsen).</p>
       <p id="benchPlayersText" class="text-[11px] text-neutral-300 mt-2.5 px-1"></p>
       <p id="injuredPlayersText" class="text-[11px] font-bold text-amber-400 mt-1 px-1"></p>
     </section>
@@ -4511,8 +4516,49 @@
       }
     }
 
+    // ---- Spelers op het veld verplaatsen (alleen coach, alleen de kaart verandert) ----
+    let pitchMoveMode = false;
+    let pitchMoveSel = null;
+    function togglePitchMove() {
+      if (!isControl) return;
+      pitchMoveMode = !pitchMoveMode;
+      pitchMoveSel = null;
+      renderUI();
+    }
+    function pitchSlotTap(slotKey) {
+      if (!isControl || !pitchMoveMode) return;
+      const qKey = getActiveQuarterKey();
+      const f = { ...(state.formations[qKey] || {}) };
+      if (!pitchMoveSel) {
+        if (f[slotKey]) pitchMoveSel = slotKey;
+        renderUI();
+        return;
+      }
+      if (pitchMoveSel === slotKey) { pitchMoveSel = null; renderUI(); return; }
+      const a = f[pitchMoveSel], b = f[slotKey];
+      if (b) f[pitchMoveSel] = b; else delete f[pitchMoveSel];
+      f[slotKey] = a;
+      const updated = { ...state.formations, [qKey]: f };
+      state.formations = updated;
+      pitchMoveSel = null;
+      renderUI();
+      matchRef.update({ formations: updated });
+    }
+
     function renderPitch(formationObj, quarterName) {
       const card = document.getElementById("pitchCard");
+      const moveBtn = document.getElementById("pitchMoveBtn");
+      if (!isControl || archiveMode) { pitchMoveMode = false; pitchMoveSel = null; }
+      if (moveBtn) {
+        moveBtn.classList.toggle("hidden", !(isControl && !archiveMode));
+        moveBtn.textContent = pitchMoveMode ? "✔ Klaar" : "✋ Verplaats";
+        moveBtn.className = (pitchMoveMode
+          ? "text-[11px] font-bold bg-amber-400 text-neutral-950 border border-amber-300 px-2.5 py-1 rounded-full active:scale-95"
+          : "text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full active:scale-95")
+          + (isControl && !archiveMode ? "" : " hidden");
+      }
+      const moveHint = document.getElementById("pitchMoveHint");
+      if (moveHint) moveHint.classList.toggle("hidden", !pitchMoveMode);
       const entries = Object.entries(formationObj || {}).filter(([_, player]) => player && player.trim() !== "");
 
       if (entries.length === 0) {
@@ -4537,6 +4583,15 @@
 
       order.forEach(slotKey => {
         const player = formationObj[slotKey];
+        if (pitchMoveMode && !player) {
+          const meta0 = SLOT_META[slotKey];
+          rows[meta0.row].push(`
+            <button type="button" onclick="pitchSlotTap('${slotKey}')" class="flex flex-col items-center" aria-label="Lege plek ${meta0.label}">
+              <div class="w-9 h-9 rounded-full flex items-center justify-center font-black text-[10px] text-white" style="border:2px dashed rgba(255,255,255,0.65);background:rgba(255,255,255,0.12);">${meta0.label}</div>
+              <span class="mt-1 text-[8px] font-bold text-white/0 leading-none">.</span>
+            </button>`);
+          return;
+        }
         if (player) {
           const meta = SLOT_META[slotKey];
           const isGK = slotKey === "GK";
@@ -4552,10 +4607,13 @@
             : `background-color: ${hShirtHex}; color: ${hShirtInfo.text};`;
           const circleStyle = isGK ? "" : `style="${hShirtBgStyle}"`;
 
+          const selected = pitchMoveMode && pitchMoveSel === slotKey;
+          const wrapOpen = pitchMoveMode ? `<button type="button" onclick="pitchSlotTap('${slotKey}')" class="flex flex-col items-center" style="${selected ? "filter:drop-shadow(0 0 6px #fbbf24);transform:scale(1.12);" : ""}">` : `<div class="flex flex-col items-center">`;
+          const wrapClose = pitchMoveMode ? `</button>` : `</div>`;
           rows[meta.row].push(`
-            <div class="flex flex-col items-center">
+            ${wrapOpen}
               <div class="relative">
-                <div ${circleStyle} class="w-9 h-9 rounded-full ${isGK ? "bg-amber-400 text-slate-950 border-white" : "border-white"} border-2 shadow-md flex items-center justify-center font-black text-xs">
+                <div ${circleStyle} class="w-9 h-9 rounded-full ${isGK ? "bg-amber-400 text-slate-950 border-white" : "border-white"} border-2 shadow-md flex items-center justify-center font-black text-xs" ${selected ? 'data-sel="1"' : ""}>
                   ${esc(player.slice(0, 2).toUpperCase())}
                 </div>
                 ${injuryBadge}
@@ -4563,7 +4621,7 @@
               <span class="mt-1 bg-neutral-950/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow leading-none flex items-center gap-1 border border-white/15">
                 ${esc(player)}${isInjured ? '<span class="text-red-400 font-black">✚</span>' : ''} <span class="text-[8px] text-red-300 font-normal">${posUnknown && !isGK ? "" : meta.label}</span>
               </span>
-            </div>
+            ${wrapClose}
           `);
         }
       });
@@ -4959,11 +5017,11 @@
           else if (/^KLAAR VOOR/i.test(title)) {
             const q = QUARTER_KEYS.indexOf(ev.period);
             header = q > 0 ? `Einde ${qName(QUARTER_KEYS[q - 1])}` : `Klaar voor ${qName(ev.period)}`;
-            caption = q > 0 ? `Einde ${qName(QUARTER_KEYS[q - 1])}: ${scoreLine(idx)}.` : "";
+            caption = "";
             isPause = true; body = scoreBoxHtml(idx);
           }
-          else if (title === "RUST") { header = "Rust"; caption = `Rust: ${scoreLine(idx)}.`; isPause = true; body = scoreBoxHtml(idx); }
-          else if (title === "EINDSTAND") { header = "Eindstand"; caption = `Einde wedstrijd: ${scoreLine(idx)}.`; isPause = true; body = scoreBoxHtml(idx); }
+          else if (title === "RUST") { header = "Rust"; caption = ""; isPause = true; body = scoreBoxHtml(idx); }
+          else if (title === "EINDSTAND") { header = "Eindstand"; caption = ""; isPause = true; body = scoreBoxHtml(idx); }
           if (isPause) { cardCls = "ev-pause"; }
         }
 
