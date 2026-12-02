@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Jonge Kracht Live",
+  "short_name": "JK Live",
+  "description": "Volg de wedstrijd van Jonge Kracht live: score, doelpunten, opstelling en wissels.",
+  "lang": "nl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#b91c1c",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
