@@ -206,6 +206,9 @@
     html.light-theme #archiveModal .text-white {
       color: #131722 !important;
     }
+    /* Secciones con texto blanco heredado (p.ej. la pestaña Stand): en claro, tinta oscura */
+    html.light-theme section.text-white:not(#scoreboardSection):not(#pitchCard) { color: #131722 !important; }
+    html.light-theme .disabled\:bg-neutral-800:disabled { background-color: #e6eaf1 !important; color: #8b95a7 !important; }
     html.light-theme section:not(#scoreboardSection):not(#pitchCard) .text-white\/90,
     html.light-theme section:not(#scoreboardSection):not(#pitchCard) .text-white\/80,
     html.light-theme section:not(#scoreboardSection):not(#pitchCard) .text-white\/75 { color: #364152 !important; }
@@ -1163,6 +1166,7 @@
     <div id="menuCoachSection" class="hidden">
       <div class="menu-sep"></div>
       <div class="menu-title">Coach</div>
+      <button type="button" class="menu-item" onclick="menuDo(startChampionCelebration)"><span class="mi-icon">🏆</span><span class="mi-text">Kampioensfeest!<span class="mi-sub">15 seconden feest met beker, confetti en vuurwerk voor iedereen</span></span></button>
       <button type="button" class="menu-item" onclick="menuDo(undoLastAction)"><span class="mi-icon">↩️</span><span class="mi-text">Laatste actie ongedaan maken<span class="mi-sub" id="miUndoSub">Nog niets om ongedaan te maken</span></span></button>
       <button type="button" class="menu-item" onclick="menuDo(openReactionsModal)"><span class="mi-icon">💬</span><span class="mi-text">Reacties &amp; kijkers<span class="mi-sub" id="miReactSub">Reacties staan aan</span></span></button>
       <button type="button" class="menu-item" onclick="menuDo(() => openModal('archiveModal'))"><span class="mi-icon">💾</span><span class="mi-text">Wedstrijd bewaren &amp; laden</span></button>
@@ -3617,6 +3621,282 @@
       return payload;
     }
 
+
+    // ==============================================
+    // KAMPIOENSFEEST (15 s): team van 12 + coach krijgen de beker
+    // ==============================================
+    let championTimers = [];
+    let championLoop = null;
+
+    function startChampionCelebration() {
+      if (!isControl) return;
+      unlockAudio();
+      let title = "";
+      try { const c = compFor(state.phase); title = c && c.name ? String(c.name) : ""; } catch (e) {}
+      const forAll = confirm("🏆 Kampioensfeest starten voor IEDEREEN die meekijkt?\n\nOK = voor iedereen · Annuleren = alleen hier bekijken");
+      const detail = title ? `Kampioen ${title}` : "Kampioen!";
+      if (forAll) {
+        const payload = { id: "anim_" + nowMs() + "_" + Math.random().toString(36).slice(2, 6), ts: nowMs(), type: "champion", variantIndex: 0, detail };
+        lastPlayedAnimId = payload.id;
+        matchRef.update({ lastAnimationEvent: payload });
+      }
+      playChampionScene(detail, 0);
+    }
+
+    function champKidSVG(x, y, s, skin, hair, num, shirt, shorts, delay, long) {
+      const hairPath = long
+        ? `<path d="M-9,-31 Q0,-44 9,-31 L10,-18 Q8,-26 0,-27 Q-8,-26 -10,-18 Z" fill="${hair}"/>`
+        : `<path d="M-9,-29 Q0,-41 9,-29 Q4,-33 0,-32 Q-5,-33 -9,-29 Z" fill="${hair}"/>`;
+      return `
+        <g><g transform="translate(${x},${y}) scale(${s})">
+          <g class="ch-jump" style="animation-delay:${delay}s">
+            <line x1="-6" y1="-12" x2="-15" y2="-30" stroke="${skin}" stroke-width="4.5" stroke-linecap="round" class="ch-arm-l" style="animation-delay:${delay}s"/>
+            <line x1="6" y1="-12" x2="15" y2="-30" stroke="${skin}" stroke-width="4.5" stroke-linecap="round" class="ch-arm-r" style="animation-delay:${delay}s"/>
+            <rect x="-9" y="-14" width="18" height="19" rx="5" fill="${shirt}" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+            <text x="0" y="0" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">${num}</text>
+            <rect x="-8" y="4" width="16" height="7" rx="2" fill="${shorts}"/>
+            <line x1="-4" y1="11" x2="-4" y2="22" stroke="${skin}" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="4" y1="11" x2="4" y2="22" stroke="${skin}" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="-7.5" y="20" width="6" height="4" rx="1.5" fill="#111"/>
+            <rect x="1.5" y="20" width="6" height="4" rx="1.5" fill="#111"/>
+            <circle cx="0" cy="-23" r="9" fill="${skin}"/>
+            ${hairPath}
+            <circle cx="-3" cy="-24" r="1.2" fill="#111"/><circle cx="3" cy="-24" r="1.2" fill="#111"/>
+            <path d="M-4,-19.5 Q0,-15 4,-19.5 Z" fill="#7f1d1d"/>
+          </g>
+        </g></g>`;
+    }
+
+    function championSceneSVG() {
+      const kit = state.homeKit || { shirt: "#dc2626", shorts: "#ffffff" };
+      const shirt = kit.shirt || "#dc2626", shorts = kit.shorts || "#ffffff";
+      const skins = ["#f1c7a3", "#e0ac84", "#c68642", "#8d5524", "#f3d2b8", "#d9a066"];
+      const hairs = ["#3b2416", "#111111", "#a0522d", "#e2b45b", "#5a3a22", "#1f1f1f"];
+      let back = "", front = "";
+      // achterste rij (6) iets hoger, voorste rij (6) met de coach in het midden
+      for (let i = 0; i < 6; i++) {
+        back += champKidSVG(70 + i * 52, 196, 1.05, skins[(i * 2) % 6], hairs[(i + 1) % 6], i + 1, shirt, shorts, (i * 0.13).toFixed(2), i % 4 === 2);
+      }
+      const frontX = [48, 98, 148, 252, 302, 352];
+      frontX.forEach((x, i) => {
+        front += champKidSVG(x, 252, 1.15, skins[(i * 3 + 1) % 6], hairs[(i * 2) % 6], i + 7, shirt, shorts, (0.07 + i * 0.11).toFixed(2), i % 3 === 1);
+      });
+      const coach = `
+        <g><g transform="translate(200,256) scale(1.45)">
+          <g class="ch-coach">
+            <line x1="-7" y1="-14" x2="-11" y2="-42" stroke="#f1c7a3" stroke-width="5" stroke-linecap="round"/>
+            <line x1="7" y1="-14" x2="11" y2="-42" stroke="#f1c7a3" stroke-width="5" stroke-linecap="round"/>
+            <rect x="-11" y="-16" width="22" height="24" rx="5" fill="#18181b" stroke="#000" stroke-width="1"/>
+            <path d="M-3,-16 L0,-8 L3,-16 Z" fill="${shirt}"/>
+            <rect x="-9" y="7" width="18" height="8" rx="2" fill="#27272a"/>
+            <line x1="-4.5" y1="15" x2="-4.5" y2="27" stroke="#27272a" stroke-width="5" stroke-linecap="round"/>
+            <line x1="4.5" y1="15" x2="4.5" y2="27" stroke="#27272a" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="0" cy="-27" r="10" fill="#f1c7a3"/>
+            <path d="M-11,-30 Q0,-44 11,-30 Z" fill="${shirt}"/><rect x="-1" y="-31" width="16" height="3" rx="1.5" fill="${shirt}"/>
+            <circle cx="-3.5" cy="-27" r="1.3" fill="#111"/><circle cx="3.5" cy="-27" r="1.3" fill="#111"/>
+            <path d="M-4.5,-22.5 Q0,-18 4.5,-22.5 Z" fill="#7f1d1d"/>
+          </g>
+        </g></g>`;
+      const trophy = `
+        <g class="ch-trophy">
+          <g transform="translate(200,118)">
+            <circle r="34" fill="url(#chGlow)"/>
+            <path d="M-17,-26 H17 V-12 Q17,8 0,12 Q-17,8 -17,-12 Z" fill="url(#chGold)" stroke="#a16207" stroke-width="1.5"/>
+            <path d="M-17,-20 Q-30,-20 -28,-8 Q-26,2 -14,3" fill="none" stroke="#eab308" stroke-width="4"/>
+            <path d="M17,-20 Q30,-20 28,-8 Q26,2 14,3" fill="none" stroke="#eab308" stroke-width="4"/>
+            <rect x="-4" y="11" width="8" height="9" fill="#ca8a04"/>
+            <rect x="-13" y="19" width="26" height="7" rx="2" fill="#a16207"/>
+            <text x="0" y="-6" text-anchor="middle" font-size="10" font-weight="900" fill="#7c2d12" font-family="system-ui,sans-serif">JK</text>
+            <path d="M-10,-22 L-6,-22 L-9,-4 Z" fill="rgba(255,255,255,.55)"/>
+          </g>
+        </g>`;
+      return `
+        <svg viewBox="0 0 400 300" class="w-full h-auto" aria-hidden="true">
+          <defs>
+            <linearGradient id="chGold" x1="0" x2="1"><stop offset="0" stop-color="#fde047"/><stop offset=".5" stop-color="#facc15"/><stop offset="1" stop-color="#ca8a04"/></linearGradient>
+            <radialGradient id="chGlow"><stop offset="0" stop-color="rgba(253,224,71,.75)"/><stop offset="1" stop-color="rgba(253,224,71,0)"/></radialGradient>
+          </defs>
+          <rect x="20" y="214" width="360" height="22" rx="4" fill="#b91c1c"/>
+          <rect x="20" y="214" width="360" height="5" rx="2" fill="#ef4444"/>
+          <rect x="0" y="274" width="400" height="26" fill="#166534"/>
+          <g class="ch-team">${back}${front}${coach}</g>
+          ${trophy}
+        </svg>`;
+    }
+
+    function ensureChampionStyles() {
+      if (document.getElementById("championStyles")) return;
+      const st = document.createElement("style");
+      st.id = "championStyles";
+      st.textContent = `
+        #championLayer { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem;
+          background: radial-gradient(ellipse at 50% 35%, #3b0a0a 0%, #120303 55%, #000 100%); color: #fff; overflow: hidden; }
+        #championLayer.ch-out { animation: chFadeOut .9s ease forwards; }
+        #championLayer .ch-beam { position: absolute; top: -20%; width: 34vmax; height: 140%; background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,0)); transform-origin: top center; filter: blur(6px); animation: chBeam 3.2s ease-in-out infinite alternate; }
+        #championLayer .ch-title { font-weight: 900; font-size: clamp(2.2rem, 10vw, 4.5rem); letter-spacing: .04em; text-align: center; line-height: 1;
+          background: linear-gradient(180deg, #fff7c2, #facc15 55%, #ca8a04); -webkit-background-clip: text; background-clip: text; color: transparent;
+          text-shadow: 0 0 30px rgba(250,204,21,.35); animation: chTitle 1.2s cubic-bezier(.2,1.6,.4,1) both; }
+        #championLayer .ch-cup { font-size: clamp(2.4rem, 11vw, 4rem); line-height: 1; animation: chTitle 1.2s cubic-bezier(.2,1.6,.4,1) both; }
+        #championLayer .ch-sub { margin-top: .35rem; font-weight: 800; font-size: clamp(.85rem, 3.6vw, 1.15rem); color: #fecaca; text-align: center; animation: chFadeIn 1s .6s both; }
+        #championLayer .ch-stage { width: min(96vw, 560px); margin-top: .5rem; }
+        #championLayer .ch-names { margin-top: .4rem; max-width: min(92vw, 560px); text-align: center; font-size: clamp(.7rem, 3vw, .9rem); font-weight: 700; color: #fde68a; animation: chFadeIn 1s 8s both; }
+        #championLayer .ch-team > g { animation: chPop .55s cubic-bezier(.2,1.5,.4,1) both; }
+        ${Array.from({ length: 13 }, (_, i) => `#championLayer .ch-team > g:nth-child(${i + 1}) { animation-delay: ${(1 + i * 0.2).toFixed(2)}s; }`).join("\n")}
+        #championLayer .ch-jump { animation: chJump .6s ease-in-out 7.2s infinite; }
+        #championLayer .ch-coach { animation: chJump .9s ease-in-out 7.4s infinite; }
+        #championLayer .ch-trophy { animation: chTrophy 15s linear both; }
+        #championLayer .ch-close { position: absolute; top: max(env(safe-area-inset-top), .75rem); right: .75rem; width: 2.75rem; height: 2.75rem; border-radius: 9999px; background: rgba(255,255,255,.12); color: #fff; font-size: 1.4rem; font-weight: 800; }
+        #championLayer.ch-static * { animation: none !important; }
+        @keyframes chFadeOut { to { opacity: 0; } }
+        @keyframes chFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        @keyframes chTitle { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: scale(1); } }
+        @keyframes chBeam { from { transform: rotate(-22deg); } to { transform: rotate(22deg); } }
+        @keyframes chPop { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+        @keyframes chJump { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+        @keyframes chTrophy {
+          0% { transform: translateY(-190px) scale(.6); opacity: 0; }
+          26% { transform: translateY(-190px) scale(.6); opacity: 0; }
+          30% { opacity: 1; }
+          44% { transform: translateY(66px) scale(.9); }
+          48% { transform: translateY(66px) scale(.9); }
+          56% { transform: translateY(-6px) scale(1.15); }
+          64% { transform: translateY(8px) scale(1.1); }
+          72% { transform: translateY(-10px) scale(1.18); }
+          80% { transform: translateY(6px) scale(1.12); }
+          88% { transform: translateY(-12px) scale(1.2); }
+          100% { transform: translateY(-4px) scale(1.15); opacity: 1; } }
+      `;
+      document.head.appendChild(st);
+    }
+
+    function stopChampionScene() {
+      championTimers.forEach(clearTimeout);
+      championTimers = [];
+      if (championLoop) { clearInterval(championLoop); championLoop = null; }
+      const layer = document.getElementById("championLayer");
+      if (layer) layer.remove();
+    }
+
+    function playChampionScene(detail, offsetMs = 0) {
+      stopChampionScene();
+      ensureChampionStyles();
+      const total = 15000;
+      const left = Math.max(3000, total - (Number(offsetMs) || 0));
+      const names = (Array.isArray(ROSTER) ? ROSTER : []).filter(Boolean).slice(0, 14).map(n => esc(n)).join(" · ");
+      const layer = document.createElement("div");
+      layer.id = "championLayer";
+      layer.setAttribute("role", "dialog");
+      layer.setAttribute("aria-label", "Kampioenen!");
+      layer.innerHTML = `
+        <div class="ch-beam" style="left:5%"></div><div class="ch-beam" style="right:5%;animation-delay:-1.6s"></div>
+        <button type="button" class="ch-close" aria-label="Sluiten" onclick="stopChampionScene()">&times;</button>
+        <div class="ch-cup">🏆</div><div class="ch-title">KAMPIOENEN!</div>
+        <div class="ch-sub">${esc(state.homeName || "Jonge Kracht")}${detail ? " · " + esc(detail) : ""}</div>
+        <div class="ch-stage">${championSceneSVG()}</div>
+        ${names ? `<div class="ch-names">👏 ${names} · Coach ${esc(state.coachName || "")}</div>` : ""}`;
+      if (reduceMotion) layer.classList.add("ch-static");
+      document.body.appendChild(layer);
+
+      // geluid
+      if (soundEnabled) {
+        try { playChampionSounds(left); } catch (e) {}
+      }
+      // confetti + vuurwerk
+      if (!reduceMotion) {
+        const colors = ["#dc2626", "#ffffff", "#facc15", "#f59e0b"];
+        const fire = () => {
+          if (typeof confetti !== "function") return;
+          confetti({ particleCount: 6, angle: 60, spread: 60, origin: { x: 0, y: 0.75 }, colors, zIndex: 120 });
+          confetti({ particleCount: 6, angle: 120, spread: 60, origin: { x: 1, y: 0.75 }, colors, zIndex: 120 });
+        };
+        const boom = () => {
+          if (typeof confetti !== "function") return;
+          confetti({ particleCount: 70, spread: 360, startVelocity: 32, gravity: 0.8, ticks: 120, origin: { x: 0.15 + Math.random() * 0.7, y: 0.12 + Math.random() * 0.3 }, colors, zIndex: 120, shapes: ["circle", "star"] });
+        };
+        const start = () => { championLoop = setInterval(fire, 220); };
+        if (typeof confetti !== "function") loadLib("confetti").then(start).catch(() => {}); else start();
+        [5200, 6300, 7600, 8800, 9700, 10900, 11800, 12700, 13500].forEach(t => {
+          if (t - offsetMs > 0) championTimers.push(setTimeout(boom, t - offsetMs));
+        });
+      }
+      championTimers.push(setTimeout(() => {
+        if (championLoop) { clearInterval(championLoop); championLoop = null; }
+        layer.classList.add("ch-out");
+      }, left - 900));
+      championTimers.push(setTimeout(stopChampionScene, left));
+    }
+
+    // Trompetten, applaus en vuurwerk (gesynthetiseerd, geen geluidsbestanden)
+    function playChampionSounds(durationMs) {
+      unlockAudio();
+      if (!audioCtx) return;
+      const ctx = audioCtx;
+      const t0 = ctx.currentTime + 0.05;
+      const master = ctx.createGain();
+      master.gain.value = 0.55;
+      master.connect(ctx.destination);
+      const end = t0 + durationMs / 1000;
+
+      const trumpet = (start, freq, dur, vol = 0.22) => {
+        if (start > end) return;
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        o1.type = "sawtooth"; o2.type = "square";
+        o1.frequency.value = freq; o2.frequency.value = freq * 1.003;
+        f.type = "lowpass"; f.frequency.setValueAtTime(900, start); f.frequency.linearRampToValueAtTime(2600, start + 0.06); f.Q.value = 2;
+        g.gain.setValueAtTime(0, start); g.gain.linearRampToValueAtTime(vol, start + 0.04);
+        g.gain.setValueAtTime(vol * 0.85, start + dur - 0.06); g.gain.linearRampToValueAtTime(0, start + dur);
+        o1.connect(f); o2.connect(f); f.connect(g); g.connect(master);
+        o1.start(start); o2.start(start); o1.stop(start + dur + 0.02); o2.stop(start + dur + 0.02);
+      };
+      // fanfare: ta-ta-ta-taaa (C E G C) – bij binnenkomst, bij de beker en aan het eind
+      const fanfare = (at, base = 523.25) => {
+        const n = [base, base * 1.26, base * 1.5, base * 2];
+        trumpet(at, n[0], 0.16); trumpet(at + 0.2, n[1], 0.16); trumpet(at + 0.4, n[2], 0.16);
+        trumpet(at + 0.6, n[3], 0.9); trumpet(at + 0.6, n[2], 0.9, 0.12); trumpet(at + 0.6, n[1], 0.9, 0.1);
+      };
+      fanfare(t0 + 0.2);
+      fanfare(t0 + 6.6, 587.33);
+      fanfare(t0 + 11.5, 659.25);
+
+      // witte ruis (gedeeld)
+      const noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 1, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+      // applaus: veel korte handklappen, steeds voller
+      const clap = (at, vol) => {
+        if (at > end - 0.2) return;
+        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = noiseBuf;
+        f.type = "bandpass"; f.frequency.value = 1100 + Math.random() * 1600; f.Q.value = 0.9;
+        g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.07);
+        src.connect(f); f.connect(g); g.connect(master);
+        src.start(at, Math.random() * 0.8, 0.09);
+      };
+      for (let t = 1.2; t < durationMs / 1000 - 0.6; t += 0.018) {
+        const swell = Math.min(1, (t - 1.2) / 3);
+        if (Math.random() < 0.55 + 0.4 * swell) clap(t0 + t, 0.05 + 0.1 * swell * Math.random());
+      }
+
+      // vuurwerk/petardos: knal + gesis
+      const bang = (at) => {
+        if (at > end - 0.3) return;
+        const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        src.buffer = noiseBuf;
+        f.type = "lowpass"; f.frequency.setValueAtTime(3200, at); f.frequency.exponentialRampToValueAtTime(200, at + 0.5);
+        g.gain.setValueAtTime(0.9, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.55);
+        src.connect(f); f.connect(g); g.connect(master);
+        src.start(at, 0, 0.6);
+        const o = ctx.createOscillator(), og = ctx.createGain();
+        o.type = "sine"; o.frequency.setValueAtTime(140, at); o.frequency.exponentialRampToValueAtTime(40, at + 0.25);
+        og.gain.setValueAtTime(0.6, at); og.gain.exponentialRampToValueAtTime(0.001, at + 0.3);
+        o.connect(og); og.connect(master); o.start(at); o.stop(at + 0.32);
+        // knetteren
+        for (let k = 0; k < 7; k++) clap(at + 0.25 + Math.random() * 0.5, 0.12);
+      };
+      [5.2, 6.3, 7.6, 8.8, 9.7, 10.9, 11.8, 12.7, 13.5].forEach(t => bang(t0 + t));
+    }
+
     let testDemoStep = 0;
     function testGoalCelebration() {
       unlockAudio();
@@ -3838,7 +4118,8 @@
         if (anim && anim.id !== lastPlayedAnimId) {
           lastPlayedAnimId = anim.id;
           const ageMs = nowMs() - (anim.ts || 0);
-          if (ageMs < 12000 && ["goal_home", "goal_away", "injury", "pause", "kickoff", "end", "end_loss", "coach", "sub"].includes(anim.type)) {
+          if (anim.type === "champion" && ageMs < 15000) playChampionScene(safeText(anim.detail, 120), ageMs);
+          else if (ageMs < 12000 && ["goal_home", "goal_away", "injury", "pause", "kickoff", "end", "end_loss", "coach", "sub"].includes(anim.type)) {
             playMascotScene(anim.type, Number(anim.variantIndex) || 0, safeText(anim.detail, 200));
           }
         }
@@ -6617,7 +6898,7 @@
     // WEDSTRIJD BEWAREN, BEKIJKEN EN HERSTELLEN (.json)
     // ==============================================
     const APP_FILE_ID = "jonge-kracht-live";
-    const APP_VERSION = "4.6.0";
+    const APP_VERSION = "4.7.0";
 
     function slugName(str) {
       return String(str || "")
