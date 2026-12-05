@@ -4353,6 +4353,38 @@
       return Object.values(f).filter(v => v && v.trim() !== "").length;
     }
 
+    // Gespeelde seconden van een kwart (lopend kwart: de klok)
+    function quarterPlayedSecs(q) {
+      if (q === state.period) return getCurrentSeconds();
+      return Number((state.quarterSeconds || {})[q]) || 0;
+    }
+    // Voor welk kwart gelden een opstelling of wissel NU? Tijdens een kwart: dat kwart.
+    // In de pauze/rust tussen twee kwarten: het VOLGENDE kwart (het vorige is al gespeeld).
+    function lineupTargetQuarter() {
+      if (QUARTER_KEYS.includes(state.period)) return state.period;
+      if (state.period === "EINDSTAND") return getActiveQuarterKey();
+      let last = -1;
+      QUARTER_KEYS.forEach((q, i) => { if (quarterPlayedSecs(q) > 0) last = i; });
+      if (last < 0) return getActiveQuarterKey();
+      return QUARTER_KEYS[Math.min(last + 1, QUARTER_KEYS.length - 1)];
+    }
+    // Lege opstelling voor dit kwart? Neem die van het vorige kwart over (zelfde keeper).
+    function formationWithFallback(q, formations) {
+      const f = { ...((formations || state.formations)[q] || {}) };
+      if (Object.values(f).filter(Boolean).length > 1) return f;
+      const idx = QUARTER_KEYS.indexOf(q);
+      for (let i = idx - 1; i >= 0; i--) {
+        const prev = (formations || state.formations)[QUARTER_KEYS[i]] || {};
+        if (Object.values(prev).filter(Boolean).length > 1) return { ...prev };
+      }
+      return f;
+    }
+
+    function minuteLabelFor(q) {
+      if (q === state.period) return getFormattedEventMinute();
+      return String(QUARTER_KEYS.indexOf(q) * (state.quarterDuration || 15) + 1);
+    }
+
     function getActiveQuarterKey() {
       if (QUARTER_KEYS.includes(state.period)) return state.period;
       for (let i = QUARTER_KEYS.length - 1; i >= 0; i--) {
@@ -4417,17 +4449,23 @@
         if (durSec <= 0) return;
 
         const finalFormation = state.formations[qKey] || {};
-        const qSubs = (state.events || []).filter(ev => ev.period === qKey && ev.icon === "🔄" && ev.player);
         const linePlayers = Object.values(finalFormation).filter(Boolean);
+        const evSec = ev => Math.min(durSec, Number.isFinite(Number(ev.qs)) && ev.qs !== "" && ev.qs !== null && ev.qs !== undefined
+          ? Number(ev.qs) : parseEventMinuteToSeconds(ev.minute, qKey));
 
-        const parsedSubs = qSubs.map(ev => {
-          const outMatch = ev.player.match(/Uit:\s*([^•\n]+)/i);
-          const inMatch = ev.player.match(/In:\s*([^•\n]+)/i);
-          return {
-            outP: outMatch ? outMatch[1].trim() : "",
-            inP: inMatch ? inMatch[1].trim() : "",
-            sec: Math.min(durSec, parseEventMinuteToSeconds(ev.minute, qKey))
-          };
+        const parsedSubs = [];
+        (state.events || []).forEach(ev => {
+          if (!ev || ev.period !== qKey) return;
+          if (ev.icon === "🔄" && ev.player) {
+            const outMatch = ev.player.match(/Uit:\s*([^•\n]+)/i);
+            const inMatch = ev.player.match(/In:\s*([^•\n]+)/i);
+            parsedSubs.push({ outP: outMatch ? outMatch[1].trim() : "", inP: inMatch ? inMatch[1].trim() : "", sec: evSec(ev) });
+          } else if (ev.icon === "📋" && (Array.isArray(ev.swapIn) || Array.isArray(ev.swapOut))) {
+            // opstelling gewijzigd tijdens het kwart: elk paar uit/in telt als wissel
+            const ins = asList(ev.swapIn).map(String), outs = asList(ev.swapOut).map(String);
+            const n = Math.max(ins.length, outs.length);
+            for (let k = 0; k < n; k++) parsedSubs.push({ outP: outs[k] || "", inP: ins[k] || "", sec: evSec(ev) });
+          }
         });
 
         for (let i = parsedSubs.length - 1; i >= 0; i--) {
@@ -5769,9 +5807,9 @@
       const updates = { homeScore: nextHomeScore };
 
       if (swapOutPlayer && player) {
-        const qKey = getActiveQuarterKey();
+        const qKey = lineupTargetQuarter();
         const updatedFormations = JSON.parse(JSON.stringify(state.formations));
-        const currentFormation = updatedFormations[qKey] || {};
+        const currentFormation = formationWithFallback(qKey, updatedFormations);
         Object.keys(currentFormation).forEach(slotKey => {
           if (currentFormation[slotKey] === swapOutPlayer) {
             currentFormation[slotKey] = player;
@@ -5787,7 +5825,8 @@
           title: `WISSEL ${state.homeName.toUpperCase()}`,
           player: `⬇ Uit: ${swapOutPlayer}  •  ⬆ In: ${player}`,
           minute,
-          period: state.period
+          period: qKey,
+          qs: quarterPlayedSecs(qKey)
         });
       }
 
@@ -5823,8 +5862,8 @@
     // WISSEL
     // ==============================================
     function openSubModal() {
-      const qKey = getActiveQuarterKey();
-      const currentFormation = state.formations[qKey] || {};
+      const qKey = lineupTargetQuarter();
+      const currentFormation = formationWithFallback(qKey);
       const onPitch = Object.values(currentFormation).filter(Boolean);
 
       if (onPitch.length === 0) {
@@ -5839,8 +5878,8 @@
     }
 
     function renderSubModal() {
-      const qKey = getActiveQuarterKey();
-      const currentFormation = state.formations[qKey] || {};
+      const qKey = lineupTargetQuarter();
+      const currentFormation = formationWithFallback(qKey);
       const onPitch = Object.values(currentFormation).filter(Boolean);
       const onBench = PLAYERS.filter(p => !onPitch.includes(p));
       const injuredList = state.injured || [];
@@ -5895,9 +5934,9 @@
         return;
       }
 
-      const qKey = getActiveQuarterKey();
+      const qKey = lineupTargetQuarter();
       const updatedFormations = JSON.parse(JSON.stringify(state.formations));
-      const currentFormation = updatedFormations[qKey] || {};
+      const currentFormation = formationWithFallback(qKey, updatedFormations);
 
       Object.keys(currentFormation).forEach(slotKey => {
         if (currentFormation[slotKey] === selectedSubOut) {
@@ -5906,7 +5945,7 @@
       });
       updatedFormations[qKey] = currentFormation;
 
-      const minute = getFormattedEventMinute();
+      const minute = minuteLabelFor(qKey);
       const newEvents = [
         ...state.events,
         {
@@ -5915,7 +5954,8 @@
           title: `WISSEL ${state.homeName.toUpperCase()}`,
           player: `⬇ Uit: ${selectedSubOut}  •  ⬆ In: ${selectedSubIn}`,
           minute,
-          period: state.period
+          period: qKey,
+          qs: quarterPlayedSecs(qKey)
         }
       ];
 
@@ -6352,8 +6392,7 @@
     // EDITOR TÁCTICO DE POSICIONES POR CUARTO
     // ==============================================
     function openLineupModal() {
-      const current = QUARTER_KEYS.includes(state.period) ? state.period : getActiveQuarterKey();
-      switchLineupQuarter(current);
+      switchLineupQuarter(lineupTargetQuarter());
       openModal("lineupModal");
     }
 
@@ -6477,6 +6516,19 @@
     }
 
     function saveLineupForQuarter() {
+      const playedSecs = quarterPlayedSecs(editingQuarter);
+      const isLiveQuarter = editingQuarter === state.period && playedSecs > 0;
+      if (playedSecs > 0 && !isLiveQuarter && state.period !== "EINDSTAND") {
+        if (!confirm(`Let op: het ${editingQuarter.toLowerCase()} is al gespeeld.\n\nAls je deze opstelling opslaat, worden de speelminuten van dat kwart opnieuw berekend met deze spelers.\n\nWil je de opstelling voor het VOLGENDE kwart maken? Kies dan Annuleren en tik bovenaan op het juiste kwart.`)) return;
+      }
+      // Wijziging tijdens een lopend kwart = wissels op dit moment (voor de speelminuten)
+      let swapIn = [], swapOut = [];
+      if (isLiveQuarter) {
+        const before = Object.values(state.formations[editingQuarter] || {}).filter(Boolean);
+        const after = Object.values(tempFormation).filter(Boolean);
+        swapIn = after.filter(p => !before.includes(p));
+        swapOut = before.filter(p => !after.includes(p));
+      }
       const updated = JSON.parse(JSON.stringify(state.formations));
       updated[editingQuarter] = { ...tempFormation };
 
@@ -6499,10 +6551,14 @@
         .filter(([_, v]) => v)
         .map(([k, v]) => `${v} (${SLOT_META[k].label})`);
 
-      // Vergelijk met het vorige kwart (vóór het opslaan)
+      // Vergelijk met het vorige kwart (vóór het opslaan); tijdens het kwart: met de opstelling van dat moment
       let changeText = "";
       const prevQ = getPreviousLineupQuarter(editingQuarter);
-      if (prevQ) {
+      if (isLiveQuarter) {
+        changeText = (swapIn.length || swapOut.length)
+          ? [swapIn.length ? `⬆ In: ${swapIn.join(", ")}` : "", swapOut.length ? `⬇ Uit: ${swapOut.join(", ")}` : ""].filter(Boolean).join("  •  ")
+          : "Posities aangepast";
+      } else if (prevQ) {
         const prevPlayers = Object.values(state.formations[prevQ] || {}).filter(Boolean);
         const newPlayers = Object.values(tempFormation).filter(Boolean);
         const playersIn = newPlayers.filter(p => !prevPlayers.includes(p));
@@ -6517,7 +6573,7 @@
         }
       }
 
-      const minute = getFormattedEventMinute();
+      const minute = playedSecs > 0 ? getFormattedEventMinute() : minuteLabelFor(editingQuarter);
       const newEvents = [
         ...state.events,
         {
@@ -6526,7 +6582,8 @@
           title: `OPSTELLING ${editingQuarter}`,
           player: (changeText ? changeText + "\n" : "") + assignedList.join(", "),
           minute,
-          period: editingQuarter
+          period: editingQuarter,
+          ...(isLiveQuarter && (swapIn.length || swapOut.length) ? { swapIn, swapOut, qs: playedSecs } : {})
         }
       ];
 
@@ -6898,7 +6955,7 @@
     // WEDSTRIJD BEWAREN, BEKIJKEN EN HERSTELLEN (.json)
     // ==============================================
     const APP_FILE_ID = "jonge-kracht-live";
-    const APP_VERSION = "4.7.0";
+    const APP_VERSION = "4.7.1";
 
     function slugName(str) {
       return String(str || "")
