@@ -4471,11 +4471,36 @@
       renderReactions();
     }
 
+    // Beheer blijft op dit toestel aan (ook na sluiten van de app) tot je zelf "Beheer sluiten" kiest
+    function ctrlToken() {
+      const str = `${TEAM_CODE}|${CONTROL_PIN}|jk`;
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+      return "c" + h.toString(36);
+    }
+    function rememberControl(on) {
+      try {
+        if (on) localStorage.setItem("jk_ctrl_" + (TEAM_CODE || ""), ctrlToken());
+        else localStorage.removeItem("jk_ctrl_" + (TEAM_CODE || ""));
+      } catch (e) {}
+    }
+    function controlRemembered() {
+      try { return !IS_DEMO && Boolean(TEAM_CODE) && localStorage.getItem("jk_ctrl_" + TEAM_CODE) === ctrlToken(); } catch (e) { return false; }
+    }
+
     async function toggleControlMode() {
       if (archiveMode) { alert("Sluit eerst de opgeslagen wedstrijd met 'Terug naar live'."); return; }
-      if (isControl) { disableControl(); return; }
-      const pin = await jkPrompt("Voer de beheer-PIN in.", { title: "🔒 Beheer", type: "password", ok: "Openen", placeholder: "PIN" });
-      if (pin === CONTROL_PIN) enableControl();
+      if (isControl) {
+        const ok = await jkConfirm("Op dit toestel moet je daarna de PIN weer invoeren om te beheren.", { icon: "🔒", title: "Beheer sluiten?", ok: "Beheer sluiten" });
+        if (!ok) return;
+        rememberControl(false);
+        releaseControlLock();
+        disableControl();
+        return;
+      }
+      if (controlRemembered()) { acquireControl(); return; }
+      const pin = await jkPrompt("Voer de beheer-PIN in. Daarna blijft dit toestel in Beheer, ook als je de app sluit.", { title: "🔒 Beheer", type: "password", ok: "Openen", placeholder: "PIN" });
+      if (pin === CONTROL_PIN) { rememberControl(true); acquireControl(); }
       else if (pin !== null) alert("Onjuiste PIN");
     }
 
@@ -8044,7 +8069,7 @@
     // WEDSTRIJD BEWAREN, BEKIJKEN EN HERSTELLEN (.json)
     // ==============================================
     const APP_FILE_ID = "jonge-kracht-live";
-    const APP_VERSION = "4.20.0";
+    const APP_VERSION = "4.21.0";
 
     function slugName(str) {
       return String(str || "")
@@ -8226,7 +8251,7 @@
       if (lastLiveSnapshot) onMatchSnapshot(lastLiveSnapshot, true);
       if (archiveWasControl) {
         archiveWasControl = false;
-        enableControl();
+        if (lockTakenByOther()) renderUI(); else enableControl();
       } else {
         renderUI();
       }
@@ -8689,7 +8714,7 @@
         set("miPushIcon", pOn ? "🔔" : "🔕");
         set("miPushState", pOn ? "Aan" : "Uit");
         set("miControlIcon", isControl ? "🔓" : "🔒");
-        set("miControlLabel", isControl ? "Beheer sluiten" : "Beheer (PIN)");
+        set("miControlLabel", isControl ? "Beheer sluiten" : controlRemembered() ? (lockTakenByOther() ? "Beheer overnemen" : "Beheer openen") : "Beheer (PIN)");
         set("miReactSub", liveState.settings.reactionsOff ? "Reacties staan uit" : "Reacties staan aan");
         const cs = document.getElementById("menuCoachSection");
         if (cs) cs.classList.toggle("hidden", !isControl);
@@ -11838,15 +11863,128 @@
       });
     }
 
+
+    // ==============================================
+    // MAAR ÉÉN BEHEERDER TEGELIJK
+    // ==============================================
+    // wedstrijden/<code>_live/beheer    = { dev, name, t }  (wie nu beheert)
+    // wedstrijden/<code>_live/beheerReq = { dev, name, t }  (iemand wil overnemen)
+    const lockRef = liveRef.child("beheer");
+    const lockReqRef = liveRef.child("beheerReq");
+    var lockHolder = null;
+    var lockLoaded = false;
+    function deviceLabel() {
+      const ua = navigator.userAgent || "";
+      const kind = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "iPad"
+        : /iPhone/i.test(ua) ? "iPhone" : /Android/i.test(ua) ? (/Mobile/i.test(ua) ? "Android-telefoon" : "Android-tablet")
+        : /Windows/i.test(ua) ? "Windows-computer" : /Mac/i.test(ua) ? "Mac" : "ander toestel";
+      return kind;
+    }
+    function agoText(t) {
+      const m = Math.round((Date.now() - (Number(t) || 0)) / 60000);
+      return !t ? "" : m < 1 ? "net nog actief" : m < 60 ? `${m} min geleden actief` : m < 1440 ? `${Math.round(m / 60)} uur geleden actief` : "langer geleden actief";
+    }
+    function lockTakenByOther() { return !IS_DEMO && Boolean(lockHolder && lockHolder.dev && lockHolder.dev !== DEVICE_ID); }
+
+    async function acquireControl(opts = {}) {
+      if (IS_DEMO || !TEAM_CODE) { enableControl(); return true; }
+      let cur = lockHolder;
+      if (!lockLoaded) { try { cur = (await lockRef.once("value")).val(); } catch (e) { cur = null; } }
+      if (cur && cur.dev && cur.dev !== DEVICE_ID) {
+        if (opts.quietIfTaken) {
+          showToast(`🔐 Beheer is open op een ${cur.name || "ander toestel"} · via ☰ kun je overnemen`);
+          return false;
+        }
+        lockReqRef.set({ dev: DEVICE_ID, name: deviceLabel(), t: Date.now() }).catch(() => {});
+        const ok = await jkConfirm(`Op een ${cur.name || "ander toestel"} is Beheer al open${cur.t ? " (" + agoText(cur.t) + ")" : ""}. Er kan maar één beheerder tegelijk zijn.\n\nNeem je het over, dan gaat het andere toestel terug naar publiek (en krijgt het daar een melding van).`,
+          { icon: "🔐", title: "Beheer overnemen?", ok: "Overnemen", cancel: "Annuleren" });
+        lockReqRef.remove().catch(() => {});
+        if (!ok) return false;
+      }
+      try { await lockRef.set({ dev: DEVICE_ID, name: deviceLabel(), t: Date.now() }); } catch (e) {}
+      enableControl();
+      return true;
+    }
+    function releaseControlLock() {
+      if (IS_DEMO) return;
+      if (lockHolder && lockHolder.dev === DEVICE_ID) lockRef.remove().catch(() => {});
+    }
+
+    if (!IS_DEMO && TEAM_CODE) {
+      lockRef.on("value", snap => {
+        lockHolder = snap.val();
+        lockLoaded = true;
+        if (isControl && lockTakenByOther()) {
+          disableControl();
+          try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+          jkAlert(`Een ${lockHolder.name || "ander toestel"} heeft Beheer overgenomen. Dit toestel kijkt nu mee als publiek.\n\nWil je het terug? Kies ☰ → Beheer (zonder PIN) en neem het weer over.`, "🔐 Beheer overgenomen");
+        }
+        try { refreshMenuLabels(); } catch (e) {}
+      });
+      lockReqRef.on("value", snap => {
+        const r = snap.val();
+        if (!isControl || !r || r.dev === DEVICE_ID || Date.now() - (Number(r.t) || 0) > 90000) return;
+        try { if (navigator.vibrate) navigator.vibrate([120, 80, 120]); } catch (e) {}
+        showToast(`⚠️ Iemand op een ${r.name || "ander toestel"} wil Beheer overnemen`);
+      });
+      // laten zien dat dit toestel nog beheert (voor de melding "x min geleden actief")
+      setInterval(() => {
+        if (isControl && document.visibilityState === "visible" && lockHolder && lockHolder.dev === DEVICE_ID) lockRef.child("t").set(Date.now()).catch(() => {});
+      }, 60000);
+    }
+
     // ==============================================
     // DIRECT NAAR COACH-MODUS: ?control=1 (vraagt de PIN), in de demo ?coach=1
     // ==============================================
     if (IS_DEMO && URL_PARAMS.get("coach") === "1") {
       enableControl();
+    } else if (controlRemembered()) {
+      acquireControl({ quietIfTaken: true });
     } else if (URL_PARAMS.get("control") === "1" && TEAM_CODE) {
       jkPrompt("Voer de beheer-PIN in.", { title: "🔒 Beheer", type: "password", ok: "Openen", placeholder: "PIN" })
-        .then(pin => { if (pin === CONTROL_PIN) enableControl(); });
+        .then(pin => { if (pin === CONTROL_PIN) { rememberControl(true); acquireControl(); } });
     }
+
+    // ==============================================
+    // TERUG-KNOP (Android): eerst vensters/menu sluiten, dan naar Verslag, pas daarna de app uit
+    // ==============================================
+    (function setupBackButton() {
+      let exitArmed = 0;
+      const guard = () => { try { history.pushState({ jkGuard: 1 }, "", location.href); } catch (e) {} };
+      const visible = el => el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none";
+      function closeTopLayer() {
+        const dlg = document.getElementById("jkDialog");
+        if (dlg && dlg.classList.contains("on")) {
+          const cancel = dlg.querySelector(".jd-cancel");
+          (cancel && cancel.style.display !== "none" ? cancel : dlg.querySelector(".jd-ok")).click();
+          return true;
+        }
+        if (document.getElementById("reactPop")) { closeReactPop(); return true; }
+        // bovenste open venster (hoogste z-index, anders het laatste in de pagina)
+        const open = [...document.querySelectorAll(".modal-overlay")].filter(visible);
+        if (open.length) {
+          open.sort((a, b) => ((parseInt(getComputedStyle(a).zIndex, 10) || 0) - (parseInt(getComputedStyle(b).zIndex, 10) || 0)));
+          const top = open[open.length - 1];
+          if (top.id === "benchGoalWarningModal") { try { cancelBenchGoalWarning(); } catch (e) { closeModal(top.id); } }
+          else closeModal(top.id);
+          return true;
+        }
+        if (typeof menuOpen !== "undefined" && menuOpen) { closeMenu(); return true; }
+        if (typeof tvActive !== "undefined" && tvActive) { exitTvMode(); return true; }
+        if (typeof archiveMode !== "undefined" && archiveMode) { try { leaveArchive(); return true; } catch (e) {} }
+        if (typeof mainView !== "undefined" && mainView !== "live") { setMainView("live"); return true; }
+        return false;
+      }
+      window.addEventListener("popstate", () => {
+        if (closeTopLayer()) { guard(); exitArmed = 0; return; }
+        // niets meer open: nog één keer terug = afsluiten
+        if (Date.now() - exitArmed < 2500) { history.back(); return; }
+        exitArmed = Date.now();
+        guard();
+        showToast("Nog een keer terug om af te sluiten");
+      });
+      if (!(history.state && history.state.jkGuard)) guard();
+    })();
   </script>
 </body>
 </html>
