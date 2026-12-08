@@ -1,7 +1,7 @@
 // Jonge Kracht Live — snel openen, ook met slecht bereik, en pushmeldingen.
 // De app zelf (index.html + scripts) wordt op de telefoon bewaard.
 // De wedstrijdgegevens komen altijd live van Firebase en worden hier NIET bewaard.
-const CACHE = "jk-live-v2";
+const CACHE = "jk-live-v3";
 const NETWORK_TIMEOUT_MS = 3500;
 
 self.addEventListener("install", (event) => {
@@ -95,10 +95,13 @@ self.addEventListener("push", (event) => {
       return;
     }
     const look = LOOK[d.kind] || {};
+    // Elke melding is NIEUW (anders laat Android hem niet bovenin het scherm "poppen"),
+    // daarna worden de oudere van deze wedstrijd weggehaald: er blijft er dus altijd maar één staan.
+    const base = d.tag || "jk-live";
+    const old = await self.registration.getNotifications().catch(() => []);
     await self.registration.showNotification(d.title || "Jonge Kracht Live", {
       body: d.body || "",
-      tag: d.tag || "jk-live",          // één melding per wedstrijd: een nieuwe vervangt de vorige
-      renotify: true,                    // …maar trilt en piept wél opnieuw
+      tag: base + "-" + (d.ts || Date.now()),
       icon: "/icon-192.png",
       badge: "/push-badge.png",
       image: look.image,
@@ -108,6 +111,7 @@ self.addEventListener("push", (event) => {
       data: { url: "/" },
       actions: [{ action: "open", title: "📺 Live volgen" }]
     });
+    old.forEach((n) => { if (n.tag && (n.tag === base || n.tag.indexOf(base + "-") === 0)) n.close(); });
   })());
 });
 

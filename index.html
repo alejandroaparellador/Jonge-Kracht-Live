@@ -7924,7 +7924,7 @@
     // WEDSTRIJD BEWAREN, BEKIJKEN EN HERSTELLEN (.json)
     // ==============================================
     const APP_FILE_ID = "jonge-kracht-live";
-    const APP_VERSION = "4.18.0";
+    const APP_VERSION = "4.18.1";
 
     function slugName(str) {
       return String(str || "")
@@ -9200,10 +9200,21 @@
       try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); } catch (e) {}
     }
 
+    // tenuekleuren voor groot scherm en uitslagkaart: [hoofdkleur, tweede kleur] (zwart/wit iets zichtbaarder)
+    function kitPair(kit, def) {
+      const k = kit || def;
+      const lum = h => { const n = parseInt(String(h || "#000000").slice(1), 16); return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255); };
+      const vis = h => { const c = /^#[0-9a-f]{6}$/i.test(String(h || "")) ? h : def.shirt; const l = lum(c); return l < 40 ? "#2b303b" : l > 225 ? "#d9dde5" : c; };
+      const main = vis(k.shirt);
+      const two = k.stripes && /^#[0-9a-f]{6}$/i.test(String(k.stripeColor || "")) && k.stripeColor.toLowerCase() !== String(k.shirt || "").toLowerCase();
+      return [main, two ? vis(k.stripeColor) : main];
+    }
+
     function teamSides() {
       const isHome = state.isHomeMatch !== false;
-      const jk = { side: "home", name: state.homeName, logo: state.homeLogo || JK_LOGO, score: Number(state.homeScore) || 0, kit: (state.homeKit || DEFAULT_HOME_KIT).shirt, short: "JK" };
-      const opp = { side: "away", name: state.awayName, logo: awayLogoNow(), score: Number(state.awayScore) || 0, kit: (state.awayKit || DEFAULT_AWAY_KIT).shirt, short: "TEG" };
+      const hP = kitPair(state.homeKit, DEFAULT_HOME_KIT), aP = kitPair(state.awayKit, DEFAULT_AWAY_KIT);
+      const jk = { side: "home", name: state.homeName, logo: state.homeLogo || JK_LOGO, score: Number(state.homeScore) || 0, kit: hP[0], kit2: hP[1], short: "JK" };
+      const opp = { side: "away", name: state.awayName, logo: awayLogoNow(), score: Number(state.awayScore) || 0, kit: aP[0], kit2: aP[1], short: "TEG" };
       return isHome ? [jk, opp] : [opp, jk];
     }
 
@@ -9238,7 +9249,7 @@
       set("tvScore", `${L.score}<span class="opacity-50 px-[2vmin]">-</span>${R.score}`);
       set("tvPeriod", esc(state.period || ""));
       document.getElementById("tvBg").style.background =
-        `radial-gradient(circle at 12% 45%, ${L.kit}88, transparent 55%), radial-gradient(circle at 88% 45%, ${R.kit}88, transparent 55%), #050507`;
+        `linear-gradient(180deg, rgba(5,5,7,0) 35%, rgba(5,5,7,.85) 100%), linear-gradient(100deg, ${L.kit} 0%, ${L.kit} 10%, ${L.kit2} 34%, #0b0c10 50%, ${R.kit2} 66%, ${R.kit} 90%, ${R.kit} 100%)`;
       const list = (team, align) => goalGroups(team.side)
         .map(([n, mins]) => `<div class="truncate ${align}">⚽ ${esc(n)} <span class="text-amber-300 font-mono">${esc(mins.join(", "))}</span></div>`).join("");
       set("tvScorers", `<div class="space-y-1 min-w-0">${list(L, "text-left")}</div><div class="space-y-1 min-w-0">${list(R, "text-right")}</div>`);
@@ -9305,8 +9316,9 @@
       x.fillStyle = "#0a0a0f";
       x.fillRect(0, 0, W, H);
       const g = x.createLinearGradient(0, 0, W, 0);
-      g.addColorStop(0, L.kit); g.addColorStop(0.5, "#15151c"); g.addColorStop(1, R.kit);
-      x.globalAlpha = 0.6; x.fillStyle = g; x.fillRect(0, 0, W, 760); x.globalAlpha = 1;
+      g.addColorStop(0, L.kit); g.addColorStop(0.1, L.kit); g.addColorStop(0.32, L.kit2); g.addColorStop(0.5, "#15151c");
+      g.addColorStop(0.68, R.kit2); g.addColorStop(0.9, R.kit); g.addColorStop(1, R.kit);
+      x.globalAlpha = 0.72; x.fillStyle = g; x.fillRect(0, 0, W, 760); x.globalAlpha = 1;
       const v = x.createLinearGradient(0, 300, 0, 900);
       v.addColorStop(0, "rgba(10,10,15,0)"); v.addColorStop(1, "#0a0a0f");
       x.fillStyle = v; x.fillRect(0, 300, W, 600);
