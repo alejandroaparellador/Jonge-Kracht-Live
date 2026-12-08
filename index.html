@@ -1228,7 +1228,7 @@
         <h3 class="font-extrabold text-base text-red-400">📊 Seizoen 2026/2027</h3>
         <button type="button" onclick="closeModal('statsModal')" class="text-neutral-400 text-2xl font-bold w-10 h-10 -mr-2 -my-1 shrink-0 flex items-center justify-center rounded-lg" aria-label="Sluiten">&times;</button>
       </div>
-      <div id="phaseTabs" class="grid grid-cols-5 gap-1.5"></div>
+      <div id="phaseTabs" class="grid grid-cols-4 gap-1.5"></div>
       <div id="statsBody" class="space-y-3"></div>
       <div id="statsCoachTools" class="hidden space-y-2 pt-3 border-t border-neutral-800">
         <p class="text-[11px] text-neutral-400 leading-snug">🔒 Alleen voor beheer. Een wedstrijd komt er vanzelf bij als je op <b>Eindstand</b> drukt, in de fase die in de instellingen staat.</p>
@@ -1380,6 +1380,7 @@
       <button type="button" class="menu-item" onclick="menuDo(startChampionCelebration)"><span class="mi-icon">🏆</span><span class="mi-text">Kampioensfeest!<span class="mi-sub">15 seconden feest met beker, confetti en vuurwerk voor iedereen</span></span></button>
       <button type="button" class="menu-item" onclick="menuDo(undoLastAction)"><span class="mi-icon">↩️</span><span class="mi-text">Laatste actie ongedaan maken<span class="mi-sub" id="miUndoSub">Nog niets om ongedaan te maken</span></span></button>
       <button type="button" class="menu-item" onclick="menuDo(openReactionsModal)"><span class="mi-icon">💬</span><span class="mi-text">Reacties &amp; kijkers 📈<span class="mi-sub" id="miReactSub">Reacties staan aan</span></span></button>
+      <button type="button" class="menu-item" onclick="menuDo(openNextMatchSheet)"><span class="mi-icon">⏭️</span><span class="mi-text">Naar de volgende wedstrijd<span class="mi-sub">Uit de kalender: competitie, oefen of toernooi</span></span></button>
       <button type="button" class="menu-item" onclick="menuDo(() => openModal('archiveModal'))"><span class="mi-icon">💾</span><span class="mi-text">Wedstrijd bewaren &amp; laden</span></button>
       <button type="button" class="menu-item" onclick="menuDo(copyWhatsAppSummary)"><span class="mi-icon">📲</span><span class="mi-text">Verslag voor de app<span class="mi-sub">Tekst van de wedstrijd kopiëren voor WhatsApp</span></span></button>
     </div>
@@ -1516,6 +1517,7 @@
 
     <!-- WEDSTRIJD INSTELLINGEN (eigen tab, alleen beheer) -->
     <section id="settingsView" class="hidden">
+      <button type="button" onclick="openNextMatchSheet()" class="w-full mb-3 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-extrabold shadow active:scale-[.99]">⏭️ Naar de volgende wedstrijd</button>
       <!-- TEAMS, COACH, LOGOS & DUUR PER KWART -->
       <div class="bg-neutral-950 p-3 rounded-xl shadow-sm border border-neutral-800 text-neutral-100">
         <div class="flex justify-between items-center gap-2">
@@ -1690,13 +1692,40 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-2">
-            <span class="text-xs font-bold text-neutral-200">🏆 Fase van de competitie:</span>
-            <div class="flex items-center gap-1.5">
-              <button type="button" onclick="setMatchPhase(1)" data-phase="1" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">1</button>
-              <button type="button" onclick="setMatchPhase(2)" data-phase="2" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">2</button>
-              <button type="button" onclick="setMatchPhase(3)" data-phase="3" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">3</button>
-              <button type="button" onclick="setMatchPhase(4)" data-phase="4" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">4</button>
+          <div id="matchTypeBox" class="bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-2 space-y-2">
+            <span class="block text-xs font-bold text-neutral-200">🏆 Soort wedstrijd:</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-mt="comp" onclick="setMatchType('comp')" class="mt-btn py-2 rounded-lg border text-[11px] font-extrabold">🏆 Competitie</button>
+              <button type="button" data-mt="friendly" onclick="setMatchType('friendly')" class="mt-btn py-2 rounded-lg border text-[11px] font-extrabold">🤝 Oefen</button>
+              <button type="button" data-mt="tour" onclick="setMatchType('tour')" class="mt-btn py-2 rounded-lg border text-[11px] font-extrabold">🏅 Toernooi</button>
+            </div>
+            <div id="mt-comp" class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-neutral-400">Fase van de competitie:</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setMatchPhase(1)" data-phase="1" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">1</button>
+                <button type="button" onclick="setMatchPhase(2)" data-phase="2" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">2</button>
+                <button type="button" onclick="setMatchPhase(3)" data-phase="3" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">3</button>
+                <button type="button" onclick="setMatchPhase(4)" data-phase="4" class="phase-btn w-10 h-10 rounded-lg border font-black text-sm">4</button>
+              </div>
+            </div>
+            <div id="mt-friendly" class="hidden space-y-1.5">
+              <select id="mtFriendlySel" onchange="pickFriendly(this.value)" class="w-full text-xs bg-neutral-800 text-white border border-neutral-700 rounded-lg px-2 py-2"></select>
+              <button type="button" onclick="openFriendlySheet('', true)" class="w-full py-2 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold">➕ Nieuwe oefenwedstrijd</button>
+            </div>
+            <div id="mt-tour" class="hidden space-y-1.5">
+              <select id="mtTourSel" onchange="pickTour(this.value)" class="w-full text-xs bg-neutral-800 text-white border border-neutral-700 rounded-lg px-2 py-2"></select>
+              <select id="mtTourMatchSel" onchange="pickTourMatch(this.value)" class="w-full text-xs bg-neutral-800 text-white border border-neutral-700 rounded-lg px-2 py-2"></select>
+              <button type="button" onclick="openTourSheet('')" class="w-full py-2 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold">➕ Nieuw toernooi</button>
+              <p class="text-[10px] text-neutral-500 leading-snug">Bij het kiezen van een wedstrijd worden tegenstander, tijd, plaats en de speelduur van het toernooi ingevuld.</p>
+            </div>
+          </div>
+
+          <div class="bg-neutral-900 border border-neutral-800 rounded-lg px-2.5 py-2 space-y-1.5">
+            <span class="text-xs font-bold text-neutral-200">🕒 Indeling van de wedstrijd:</span>
+            <div class="grid grid-cols-3 gap-1.5">
+              <button type="button" data-pm="4" onclick="setPeriodCount(4)" class="pm-btn py-2 rounded-lg border text-[11px] font-extrabold">4 kwarten</button>
+              <button type="button" data-pm="2" onclick="setPeriodCount(2)" class="pm-btn py-2 rounded-lg border text-[11px] font-extrabold">2 helften</button>
+              <button type="button" data-pm="1" onclick="setPeriodCount(1)" class="pm-btn py-2 rounded-lg border text-[11px] font-extrabold">1 deel</button>
             </div>
           </div>
 
@@ -2354,7 +2383,7 @@
   <div id="lineupModal" class="modal-overlay fixed inset-0 bg-black/80 hidden items-end sm:items-center justify-center z-50">
     <div class="bg-neutral-950 border border-neutral-800 text-neutral-100 w-full max-w-md rounded-2xl p-3.5 space-y-3 shadow-2xl">
       <div class="flex justify-between items-center">
-        <h3 class="font-extrabold text-base text-red-400">⚽ Opstelling per kwart</h3>
+        <h3 id="lineupModalTitle" class="font-extrabold text-base text-red-400">⚽ Opstelling per kwart</h3>
         <button type="button" onclick="closeModal('lineupModal')" class="text-neutral-400 text-2xl font-bold w-10 h-10 -mr-2 -my-1 shrink-0 flex items-center justify-center rounded-lg" aria-label="Sluiten">&times;</button>
       </div>
 
@@ -2738,6 +2767,23 @@
       PLAYERS = ROSTER.filter(n => !out.includes(n));
     }
     const QUARTER_KEYS = ["1E KWART", "2E KWART", "3E KWART", "4E KWART"];
+    // Indeling van de wedstrijd: 4 kwarten (standaard), 2 helften of 1 deel (bv. toernooi)
+    function periodCount(s) { const n = Number((s || state || {}).periodCount); return [1, 2, 4].includes(n) ? n : 4; }
+    function activeQuarters() { return QUARTER_KEYS.slice(0, periodCount()); }
+    function rustAfter() { const n = periodCount(); return n === 4 ? 2 : n === 2 ? 1 : 0; }
+    function pLabel(p) {
+      const i = QUARTER_KEYS.indexOf(p);
+      if (i < 0) return p === "RUST" ? "rust" : p === "EINDSTAND" ? "eindstand" : String(p || "").toLowerCase();
+      const n = periodCount();
+      return n === 1 ? "wedstrijd" : n === 2 ? `${i + 1}e helft` : `${i + 1}e kwart`;
+    }
+    function pShort(p) {
+      const i = QUARTER_KEYS.indexOf(p);
+      if (i < 0) return String(p || "").toLowerCase();
+      const n = periodCount();
+      return n === 1 ? "wedstr." : n === 2 ? `${i + 1}e hft` : `${i + 1}e kw`;
+    }
+    const PERIOD_MODE_NAMES = { 4: "4 kwarten", 2: "2 helften", 1: "1 deel" };
 
     const SLOT_META = {
       LW: { label: "LV", row: "ATT" },
@@ -2781,7 +2827,42 @@
 
     // Demo: alles blijft in deze browser. Meerdere telefoons in demo.html blijven via de pagina eromheen gelijk lopen.
     function createDemoDatabase() {
-      let root = { wedstrijden: { demo: buildDemoMatch(), demo_live: buildDemoLive(), demo_stats: buildDemoStats() } };
+      const demoStats = buildDemoStats();
+      demoStats.friendlies = {
+        "2026-12-19_sv-bemmel-jo11-1": { date: "2026-12-19", time: "10:00", opp: "SV Bemmel JO11-1", isHome: true, place: "Sportpark Jonge Kracht", status: "planned" },
+        "2026-12-12_vvo-jo11-2": { date: "2026-12-12", time: "09:30", opp: "VVO JO11-2", isHome: false, place: "", status: "played", gf: 5, ga: 3 }
+      };
+      demoStats.tournaments = {
+        tdemo: {
+          name: "Kersttoernooi Velp", date: "2026-12-27", place: "Sporthal Velp", pc: 1, dur: 12, us: "jongekracht",
+          teams: { jongekracht: { name: "Jonge Kracht JO11-2" }, velp: { name: "Velp JO11-1" }, oosterbeek: { name: "Oosterbeek JO11-3" }, duiven: { name: "Duiven JO11-2" },
+            elst: { name: "Elst JO11-1" }, huissen: { name: "Huissen JO11-2" }, zevenaar: { name: "Zevenaar JO11-4" }, angeren: { name: "Angeren JO11-1" } },
+          blocks: {
+            p1: { type: "poule", name: "Poule A", order: 1, teams: { jongekracht: true, velp: true, oosterbeek: true, duiven: true } },
+            p2: { type: "poule", name: "Poule B", order: 2, teams: { elst: true, huissen: true, zevenaar: true, angeren: true } },
+            ko1: { type: "ko", name: "Halve finales", order: 3 },
+            ko2: { type: "ko", name: "Finale", order: 4 }
+          },
+          fixtures: {
+            fa1: { b: "p1", home: "jongekracht", away: "velp", time: "09:00", order: 1, status: "played", hs: 2, as: 1 },
+            fa2: { b: "p1", home: "oosterbeek", away: "duiven", time: "09:00", order: 2, status: "played", hs: 0, as: 0 },
+            fb1: { b: "p2", home: "elst", away: "huissen", time: "09:15", order: 3, status: "played", hs: 3, as: 1 },
+            fb2: { b: "p2", home: "zevenaar", away: "angeren", time: "09:15", order: 4, status: "played", hs: 1, as: 2 },
+            fa3: { b: "p1", home: "duiven", away: "jongekracht", time: "09:30", order: 5, status: "planned" },
+            fa4: { b: "p1", home: "velp", away: "oosterbeek", time: "09:30", order: 6, status: "planned" },
+            fb3: { b: "p2", home: "angeren", away: "elst", time: "09:45", order: 7, status: "planned" },
+            fb4: { b: "p2", home: "huissen", away: "zevenaar", time: "09:45", order: 8, status: "planned" },
+            fa5: { b: "p1", home: "jongekracht", away: "oosterbeek", time: "10:00", order: 9, status: "planned" },
+            fa6: { b: "p1", home: "duiven", away: "velp", time: "10:00", order: 10, status: "planned" },
+            fb5: { b: "p2", home: "elst", away: "zevenaar", time: "10:15", order: 11, status: "planned" },
+            fb6: { b: "p2", home: "angeren", away: "huissen", time: "10:15", order: 12, status: "planned" },
+            kko10: { b: "ko1", label: "Halve finale 1", hsrc: "P:p1:1", asrc: "P:p2:2", time: "10:45", order: 13, status: "planned" },
+            kko11: { b: "ko1", label: "Halve finale 2", hsrc: "P:p2:1", asrc: "P:p1:2", time: "10:45", order: 14, status: "planned" },
+            kko20: { b: "ko2", label: "Finale", hsrc: "W:kko10", asrc: "W:kko11", time: "11:30", order: 15, status: "planned" }
+          }
+        }
+      };
+      let root = { wedstrijden: { demo: buildDemoMatch(), demo_live: buildDemoLive(), demo_stats: demoStats } };
       const listeners = [];
       const clean = v => JSON.parse(JSON.stringify(v ?? null));
       const parts = p => String(p).split("/").filter(Boolean);
@@ -3822,7 +3903,7 @@
       return /^#[0-9a-f]{6}$/i.test(k.shirt || "") ? k.shirt : (side === "home" ? "#d71920" : "#475569");
     }
     const scoreTxt = () => { const [l, r] = venueScore(); return `${l} – ${r}`; };
-    const quarterName = p => ({ "1E KWART": "1e kwart", "2E KWART": "2e kwart", "3E KWART": "3e kwart", "4E KWART": "4e kwart" })[p] || String(p || "").toLowerCase();
+    const quarterName = p => pLabel(p);
 
     function playNewScene(type, detail) {
       const raw = String(detail || "");
@@ -4483,6 +4564,11 @@
         awayName: text(data.awayName, 60, base.awayName),
         coachName: text(data.coachName, 40, "Sietse"),
         quarterDuration: Math.max(1, Math.min(90, Number(data.quarterDuration) || 15)),
+        periodCount: [1, 2, 4].includes(Number(data.periodCount)) ? Number(data.periodCount) : 4,
+        matchType: ["comp", "friendly", "tour"].includes(data.matchType) ? data.matchType : "comp",
+        friendlyId: /^[A-Za-z0-9_-]{1,60}$/.test(String(data.friendlyId || "")) ? data.friendlyId : "",
+        tourId: /^[A-Za-z0-9_-]{1,60}$/.test(String(data.tourId || "")) ? data.tourId : "",
+        tourFx: /^[A-Za-z0-9_-]{1,80}$/.test(String(data.tourFx || "")) ? data.tourFx : "",
         phase: [1, 2, 3, 4].includes(Number(data.phase)) ? Number(data.phase) : 3,
         compAwayKey: /^[a-z0-9]{1,40}$/.test(String(data.compAwayKey || "")) ? data.compAwayKey : "",
         homeRank: optional(data.homeRank),
@@ -4578,6 +4664,15 @@
     // ==============================================
     // TIEMPO POR PARTE Y TIEMPO EXTRA (+1, +2, +3...)
     // ==============================================
+    async function setPeriodCount(n) {
+      if (!isControl || ![1, 2, 4].includes(n) || n === periodCount()) return;
+      const used = QUARTER_KEYS.slice(n).some(q => (Number((state.quarterSeconds || {})[q]) || 0) > 0 || state.period === q);
+      if (used && !(await jkConfirm(`Er is al gespeeld in een deel dat bij "${PERIOD_MODE_NAMES[n]}" niet meer bestaat. Toch wijzigen?`, { title: "Indeling wijzigen?", ok: "Wijzigen" }))) return;
+      state.periodCount = n;
+      matchRef.update({ periodCount: n });
+      renderUI();
+    }
+
     function stepQuarterDuration(delta) {
       const inp = document.getElementById("quarterMinutesInput");
       const current = parseInt(inp.value, 10) || 15;
@@ -4638,11 +4733,10 @@
 
     function getCompletedQuartersBaseMinutes() {
       const regMin = state.quarterDuration || 15;
-      if (state.period === "1E KWART") return 0;
-      if (state.period === "2E KWART" || state.period === "RUST") return regMin;
-      if (state.period === "3E KWART") return regMin * 2;
-      if (state.period === "4E KWART") return regMin * 3;
-      if (state.period === "EINDSTAND") return regMin * 4;
+      const qi = QUARTER_KEYS.indexOf(state.period);
+      if (qi >= 0) return regMin * qi;
+      if (state.period === "RUST") return regMin * rustAfter();
+      if (state.period === "EINDSTAND") return regMin * periodCount();
       return 0;
     }
 
@@ -4662,8 +4756,8 @@
       const regSec = regMin * 60;
       const baseMin = getCompletedQuartersBaseMinutes();
 
-      if (state.period === "RUST") return `${regMin}+1`;
-      if (state.period === "EINDSTAND") return `${regMin * 4}+1`;
+      if (state.period === "RUST") return `${regMin * Math.max(1, rustAfter())}+1`;
+      if (state.period === "EINDSTAND") return `${regMin * periodCount()}+1`;
 
       if (qSec < regSec) {
         return String(baseMin + Math.floor(qSec / 60) + 1);
@@ -4688,7 +4782,7 @@
       if (state.period === "EINDSTAND") { text = "Eindstand"; mode = "end"; }
       else if (state.period === "RUST") { text = "Rust"; mode = "rust"; }
       else if (inQuarter && !started) { text = state.matchTime ? `Aftrap ${state.matchTime}` : "Aftrap"; mode = ""; }
-      else if (inQuarter) { text = `${QUARTER_KEYS.indexOf(state.period) + 1}e kwart · ${mmss(Math.min(qSec, regSec))}`; mode = state.running ? "live" : "pause"; }
+      else if (inQuarter) { text = `${periodCount() === 1 ? "Wedstrijd" : pLabel(state.period)} · ${mmss(Math.min(qSec, regSec))}`; mode = state.running ? "live" : "pause"; }
       else { text = String(state.period || "").toLowerCase(); mode = "pause"; }
       lbl.textContent = text;
       badge.classList.toggle("hidden", !mode);
@@ -4697,6 +4791,7 @@
       badge.classList.toggle("is-end", mode === "end");
       btxt.textContent = { live: "LIVE", pause: "PAUZE", rust: "RUST", end: "EINDE" }[mode] || "";
       document.querySelectorAll("#sbBar .sb-seg").forEach((seg, i) => {
+        seg.style.display = i < periodCount() ? "" : "none";
         const q = QUARTER_KEYS[i];
         const secs = q === state.period ? qSec : Number((state.quarterSeconds || {})[q]) || 0;
         seg.firstElementChild.style.width = Math.max(0, Math.min(100, secs / regSec * 100)) + "%";
@@ -5341,7 +5436,7 @@
       }
 
       card.classList.remove("hidden");
-      document.getElementById("pitchPeriodLabel").textContent = quarterName;
+      document.getElementById("pitchPeriodLabel").textContent = pLabel(quarterName).toUpperCase();
 
       const defCount = ["LB", "CB", "RB"].filter(k => formationObj[k]).length;
       const midCount = ["LM", "CM", "RM"].filter(k => formationObj[k]).length;
@@ -5415,7 +5510,25 @@
 
     function renderPeriodButtons() {
       const helper = document.getElementById("phaseHelperText");
-      if (helper) helper.textContent = `Actief: ${state.period}`;
+      if (helper) helper.textContent = `Actief: ${QUARTER_KEYS.includes(state.period) ? pLabel(state.period) : String(state.period || "").toLowerCase()}`;
+      const n = periodCount();
+      QUARTER_KEYS.forEach((qKey, i) => {
+        ["periodBtn-", "lq-"].forEach(pre => {
+          const b = document.getElementById(pre + qKey);
+          if (!b) return;
+          b.style.display = i < n ? "" : "none";
+          b.textContent = n === 1 ? (pre === "lq-" ? "Wedstrijd" : "▶ Wedstrijd") : pLabel(qKey).replace(/^./, c => c.toUpperCase());
+          if (b.parentElement) b.parentElement.style.gridTemplateColumns = `repeat(${n}, minmax(0, 1fr))`;
+        });
+      });
+      const rb = document.getElementById("periodBtn-RUST");
+      if (rb) { rb.style.display = n === 1 ? "none" : ""; if (rb.parentElement) rb.parentElement.style.gridTemplateColumns = n === 1 ? "1fr" : ""; }
+      const lt = document.getElementById("lineupModalTitle");
+      if (lt) lt.textContent = n === 1 ? "⚽ Opstelling" : n === 2 ? "⚽ Opstelling per helft" : "⚽ Opstelling per kwart";
+      document.querySelectorAll(".pm-btn").forEach(b => {
+        const on = Number(b.dataset.pm) === n;
+        b.className = "pm-btn py-2 rounded-lg border text-[11px] font-extrabold " + (on ? "bg-red-700 text-white border-red-500" : "bg-neutral-800 text-neutral-300 border-neutral-700");
+      });
 
       QUARTER_KEYS.forEach(qKey => {
         const btn = document.getElementById("periodBtn-" + qKey);
@@ -5610,7 +5723,7 @@
       document.getElementById("awayCtrlScore").textContent = state.awayScore;
       document.getElementById("periodLabel").textContent = state.period;
       const qDur = state.quarterDuration || 15;
-      document.getElementById("quarterDurationBadge").textContent = `${qDur * 4} min (${qDur}m/kw)`;
+      document.getElementById("quarterDurationBadge").textContent = `${qDur * periodCount()} min (${qDur}m/deel)`;
       renderMatchInfo();
       updateCountdownDisplay();
 
@@ -5674,7 +5787,7 @@
       const neutralColor = NEUTRAL_CANDIDATES.find(c => !usedTeamHexes.includes(c.hex.toLowerCase())) || NEUTRAL_CANDIDATES[0];
 
       const venueHome = state.isHomeMatch !== false;
-      const periodNames = { "1E KWART": "1e kwart", "2E KWART": "2e kwart", "3E KWART": "3e kwart", "4E KWART": "4e kwart", "RUST": "Rust", "EINDSTAND": "Eindstand" };
+      const periodNames = { "1E KWART": pLabel("1E KWART"), "2E KWART": pLabel("2E KWART"), "3E KWART": pLabel("3E KWART"), "4E KWART": pLabel("4E KWART"), "RUST": "Rust", "EINDSTAND": "Eindstand" };
       // ---------- FotMob-stijl ----------
       // Kleuren komen uit CSS-variabelen (.ev-card, .ev-inner, ...) zodat licht/donker automatisch klopt
       const fixHex = h => (/^#[0-9a-f]{6}$/i.test(String(h || "")) ? h : "#dc2626");
@@ -5712,7 +5825,7 @@
             <span class="ev-name text-left text-xs font-bold leading-tight break-words">${esc(rightName)}</span>
           </div>`;
       };
-      const qName = p => ({ "1E KWART": "1e kwart", "2E KWART": "2e kwart", "3E KWART": "3e kwart", "4E KWART": "4e kwart" })[p] || String(p || "").toLowerCase();
+      const qName = p => pLabel(p);
       const logoFor = isH => {
         const logo = safeImage(isH ? state.homeLogo : awayLogoNow());
         const col = isH ? homeColor : awayColor;
@@ -6429,14 +6542,14 @@
       renderUI();
       matchRef.update(updates);
       if (periodName === "EINDSTAND" && isControl && !archiveMode) setTimeout(() => saveCurrentMatchToStats(true), 400);
-      if (QUARTER_KEYS.includes(periodName) && periodName !== prevPeriod && periodName !== "1E KWART" && isControl && !archiveMode) {
+      if (activeQuarters().includes(periodName) && periodName !== prevPeriod && periodName !== "1E KWART" && isControl && !archiveMode) {
         setTimeout(() => askNextLineup(periodName), 450);
       }
     }
 
     async function askNextLineup(q) {
-      const ok = await jkConfirm(`Wie beginnen er in het ${q.toLowerCase()}? Hij komt samen met de aftrap in het verslag.`,
-        { icon: "📋", title: `Opstelling ${q.toLowerCase()} klaarzetten?`, ok: "Opstelling klaarzetten", cancel: "Later", safe: true });
+      const ok = await jkConfirm(`Wie beginnen er in de ${pLabel(q)}? Hij komt samen met de aftrap in het verslag.`,
+        { icon: "📋", title: `Opstelling ${pLabel(q)} klaarzetten?`, ok: "Opstelling klaarzetten", cancel: "Later", safe: true });
       if (!ok) return;
       switchLineupQuarter(q);
       openModal("lineupModal");
@@ -7485,7 +7598,7 @@
         renderUI();
         matchRef.update({ formations: updated, positionsUnknown: Object.keys(posU).length ? posU : null });
         closeModal("lineupModal");
-        showToast(`Opstelling ${editingQuarter.toLowerCase()} bewaard · komt bij de aftrap in het verslag`);
+        showToast(`Opstelling ${pLabel(editingQuarter)} bewaard · komt bij de aftrap in het verslag`);
         return;
       }
 
@@ -7522,7 +7635,7 @@
         renderUI();
         matchRef.update({ formations: updated, events: evs, positionsUnknown: Object.keys(posU).length ? posU : null });
         closeModal("lineupModal");
-        showToast(`Opstelling ${q.toLowerCase()} gecorrigeerd`);
+        showToast(`Opstelling ${pLabel(q)} gecorrigeerd`);
         return;
       }
 
@@ -7604,7 +7717,9 @@
         shootout: blank.shootout,
         events: [],
         injured: [],
-        formations: blank.formations
+        formations: blank.formations,
+        friendlyId: "",
+        tourFx: ""
       };
       if (mode === "all") {
         freshState = {
@@ -7685,8 +7800,9 @@
       // Positie en punten komen uit de competitie (indien bekend), anders uit de handmatige instellingen
       let auto = null;
       try { auto = getAutoStanding(); } catch (e) { auto = null; }
-      const hS = auto && auto.home ? auto.home : { rank: state.homeRank, points: state.homePoints };
-      const aS = auto && auto.away ? auto.away : { rank: state.awayRank, points: state.awayPoints };
+      const typed = state.matchType === "friendly" || state.matchType === "tour";
+      const hS = auto && auto.home ? auto.home : typed ? { rank: "", points: "" } : { rank: state.homeRank, points: state.homePoints };
+      const aS = auto && auto.away ? auto.away : typed ? { rank: "", points: "" } : { rank: state.awayRank, points: state.awayPoints };
       const homeText = formatStandingText(hS.rank, hS.points, homeBonus, matchPhaseMode);
       const awayText = formatStandingText(aS.rank, aS.points, awayBonus, matchPhaseMode);
 
@@ -7774,7 +7890,11 @@
       }
       if (state.phase) {
         const sp = document.createElement("span");
-        sp.textContent = "🏆 Fase " + state.phase;
+        const tt = state.matchType === "tour" ? tourGet(state.tourId) : null;
+        const tf = tt ? asObj(asObj(tt.fixtures)[state.tourFx]) : null;
+        sp.textContent = state.matchType === "friendly" ? "🤝 Oefenwedstrijd"
+          : tt ? `🏅 ${tt.name}${tf && (tf.label || asObj(asObj(tt.blocks)[tf.b]).name) ? " · " + (tf.label || asObj(asObj(tt.blocks)[tf.b]).name) : ""}`
+          : "🏆 Fase " + state.phase;
         el.appendChild(sp);
         hasItems = true;
       }
@@ -7924,7 +8044,7 @@
     // WEDSTRIJD BEWAREN, BEKIJKEN EN HERSTELLEN (.json)
     // ==============================================
     const APP_FILE_ID = "jonge-kracht-live";
-    const APP_VERSION = "4.18.1";
+    const APP_VERSION = "4.20.0";
 
     function slugName(str) {
       return String(str || "")
@@ -8223,7 +8343,7 @@
       if (!pEl || !cEl) return;
       if (QUARTER_KEYS.includes(state.period)) {
         const q = getCurrentSeconds();
-        pEl.textContent = state.period.replace("E KWART", "e kw");
+        pEl.textContent = pShort(state.period);
         cEl.textContent = `${String(Math.floor(q / 60)).padStart(2, "0")}:${String(q % 60).padStart(2, "0")}`;
         cEl.classList.remove("hidden");
       } else {
@@ -9247,7 +9367,7 @@
       set("tvLeftName", esc(L.name));
       set("tvRightName", esc(R.name));
       set("tvScore", `${L.score}<span class="opacity-50 px-[2vmin]">-</span>${R.score}`);
-      set("tvPeriod", esc(state.period || ""));
+      set("tvPeriod", esc(QUARTER_KEYS.includes(state.period) ? pLabel(state.period).toUpperCase() : (state.period || "")));
       document.getElementById("tvBg").style.background =
         `linear-gradient(180deg, rgba(5,5,7,0) 35%, rgba(5,5,7,.85) 100%), linear-gradient(100deg, ${L.kit} 0%, ${L.kit} 10%, ${L.kit2} 34%, #0b0c10 50%, ${R.kit2} 66%, ${R.kit} 90%, ${R.kit} 100%)`;
       const list = (team, align) => goalGroups(team.side)
@@ -9500,6 +9620,7 @@
     }
     function renderPhaseButtons() {
       try { renderCompLink(); } catch (e) {}
+      try { renderMatchTypeBox(); } catch (e) {}
       document.querySelectorAll(".phase-btn").forEach(b => {
         const on = Number(b.dataset.phase) === Number(state.phase);
         b.className = "phase-btn w-10 h-10 rounded-lg border font-black text-sm " + (on
@@ -9544,8 +9665,12 @@
       const goals = (m.events || []).filter(ev => ev.icon === "⚽");
       const hasPlay = m.period === "EINDSTAND" || goals.length > 0 || m.homeScore > 0 || m.awayScore > 0;
       const postponed = ex.status === "postponed" && !hasPlay;
+      const mt = ["friendly", "tour"].includes(m.matchType) ? m.matchType : "comp";
       return {
-        id: ex.id || `${date}_${slugify(m.awayName)}`,
+        id: ex.id || `${date}_${slugify(m.awayName)}${mt === "tour" && m.tourFx ? "_" + m.tourFx : ""}`,
+        type: mt,
+        ...(mt === "friendly" && m.friendlyId ? { friendlyId: m.friendlyId } : {}),
+        ...(mt === "tour" && m.tourId ? { tourId: m.tourId, tourFx: m.tourFx || "" } : {}),
         phase: m.phase,
         date,
         time: m.matchTime || "",
@@ -9708,8 +9833,12 @@
         .filter(m => m && typeof m === "object" && m.id)
         .sort((a, b) => String(b.date).localeCompare(String(a.date)));
     }
+    function matchTypeOf(m) { return m && (m.type === "friendly" || m.type === "tour") ? m.type : "comp"; }
     function statsMatchesFor(sel) {
-      return statsMatches().filter(m => sel === "all" || phaseOf(m) === Number(sel));
+      if (sel === "all") return statsMatches();
+      if (sel === "oefen") return statsMatches().filter(m => matchTypeOf(m) === "friendly");
+      if (sel === "toer") return statsMatches().filter(m => matchTypeOf(m) === "tour");
+      return statsMatches().filter(m => matchTypeOf(m) === "comp" && phaseOf(m) === Number(sel));
     }
 
     function statsPlayers(matches) {
@@ -9758,10 +9887,10 @@
     function renderStats() {
       const coach = isCoachViewer();
       document.getElementById("statsCoachTools").classList.toggle("hidden", !coach);
-      const tabs = [["1", "Fase 1"], ["2", "Fase 2"], ["3", "Fase 3"], ["4", "Fase 4"], ["all", "Totaal"]];
+      const tabs = [["1", "Fase 1"], ["2", "Fase 2"], ["3", "Fase 3"], ["4", "Fase 4"], ["oefen", "🤝 Oefen"], ["toer", "🏅 Toernooi"], ["all", "Totaal"]];
       document.getElementById("phaseTabs").innerHTML = tabs.map(([k, label]) => {
         const n = statsMatchesFor(k).filter(isPlayed).length;
-        const hasComp = k !== "all" && Object.keys(asObj(compFor(Number(k)).fixtures)).length > 0;
+        const hasComp = k === "oefen" ? friendlyList().length > 0 : k === "toer" ? tourList().length > 0 : k !== "all" && Object.keys(asObj(compFor(Number(k)).fixtures)).length > 0;
         const on = selectedPhase === k;
         return `<button type="button" onclick="selectStatsPhase('${k}')" class="py-2 rounded-xl border text-[11px] font-extrabold leading-tight ${on ? "bg-red-700 text-white border-red-500" : "bg-neutral-900 text-neutral-300 border-neutral-800"}">${label}<span class="block text-[10px] font-bold ${on ? "text-red-100" : "text-neutral-500"}">${n ? n + " wed." : hasComp ? "programma" : "—"}</span></button>`;
       }).join("");
@@ -9769,10 +9898,12 @@
       const body = document.getElementById("statsBody");
       const all = statsMatchesFor(selectedPhase);
       const played = all.filter(isPlayed);
-      const info = selectedPhase !== "all" ? asObj(phasesInfo[selectedPhase]) : {};
+      const typedSel = selectedPhase === "oefen" || selectedPhase === "toer";
+      const info = selectedPhase !== "all" && !typedSel ? asObj(phasesInfo[selectedPhase]) : {};
+      const sectionFor = () => selectedPhase === "oefen" ? friendliesHtml(coach) : selectedPhase === "toer" ? toursOverviewHtml(coach) : selectedPhase !== "all" ? renderCompSection(Number(selectedPhase), coach) : "";
       if (!all.length) {
-        const onlyComp = selectedPhase !== "all" ? renderCompSection(Number(selectedPhase), coach) : "";
-        body.innerHTML = `<p class="text-sm text-neutral-400 text-center py-4">${selectedPhase === "all" ? "Nog geen wedstrijden opgeslagen." : `Fase ${selectedPhase}: nog geen eigen wedstrijden gespeeld.`}</p>${onlyComp}`;
+        const emptyTxt = selectedPhase === "all" ? "Nog geen wedstrijden opgeslagen." : selectedPhase === "oefen" ? "Nog geen oefenwedstrijden gespeeld." : selectedPhase === "toer" ? "Nog geen toernooiwedstrijden gespeeld." : `Fase ${selectedPhase}: nog geen eigen wedstrijden gespeeld.`;
+        body.innerHTML = `<p class="text-sm text-neutral-400 text-center py-4">${emptyTxt}</p>${sectionFor()}`;
         return;
       }
       const w = played.filter(m => m.gf > m.ga).length;
@@ -9785,8 +9916,8 @@
 
 
       // Competitie: live stand + programma (als bekend), anders de vaste eindstand
-      const compHtml = selectedPhase !== "all" ? renderCompSection(Number(selectedPhase), coach) : "";
-      const standings = compHtml ? [] : asList(info.standings).filter(s => s && s.team);
+      const compHtml = sectionFor();
+      const standings = compHtml || typedSel ? [] : asList(info.standings).filter(s => s && s.team);
       const standingsHtml = standings.length ? `
         <div>
           <div class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500 mb-1.5">📋 Eindstand${info.name ? " · " + esc(info.name) : ""}</div>
@@ -9834,7 +9965,7 @@
               <span class="w-7 h-7 shrink-0 rounded-md ${res[1]} text-white text-[10px] font-black flex items-center justify-center">${res[0]}</span>
               <span class="min-w-0 flex-1">
                 <span class="block text-xs font-bold truncate">${label}</span>
-                <span class="block text-[10px] text-neutral-400">${esc(formatMatchDate(m.date) || m.date)}${selectedPhase === "all" ? " · Fase " + phaseOf(m) : ""}${pp ? " · " + esc(m.note || "Afgelast") : ""}</span>
+                <span class="block text-[10px] text-neutral-400">${esc(formatMatchDate(m.date) || m.date)}${selectedPhase === "all" ? " · " + (matchTypeOf(m) === "friendly" ? "Oefen" : matchTypeOf(m) === "tour" ? "Toernooi" + (tourGet(m.tourId) ? " " + esc(tourGet(m.tourId).name) : "") : "Fase " + phaseOf(m)) : selectedPhase === "toer" && tourGet(m.tourId) ? " · " + esc(tourGet(m.tourId).name) : ""}${pp ? " · " + esc(m.note || "Afgelast") : ""}</span>
               </span>
               <span class="text-sm font-black tabular-nums">${score}</span>
               <span class="text-neutral-500 text-xs">›</span>
@@ -9851,7 +9982,8 @@
           <div class="p-2 rounded-xl bg-neutral-900 border border-neutral-800"><div class="text-lg font-black text-amber-300">${d}</div><div class="text-[10px] text-neutral-400 font-bold">Gelijk</div></div>
           <div class="p-2 rounded-xl bg-neutral-900 border border-neutral-800"><div class="text-lg font-black text-red-400">${l}</div><div class="text-[10px] text-neutral-400 font-bold">Verloren</div></div>
         </div>
-        <p class="text-[11px] text-neutral-400 text-center">Doelpunten <b class="text-neutral-200">${gf} - ${ga}</b> · <b class="text-neutral-200">${w * 3 + d}</b> punten</p>
+        <p class="text-[11px] text-neutral-400 text-center">Doelpunten <b class="text-neutral-200">${gf} - ${ga}</b>${typedSel ? "" : ` · <b class="text-neutral-200">${w * 3 + d}</b> punten`}</p>
+        ${selectedPhase === "all" ? `<p class="text-[10px] text-neutral-500 text-center -mt-2">Competitie ${played.filter(m => matchTypeOf(m) === "comp").length} · Oefen ${played.filter(m => matchTypeOf(m) === "friendly").length} · Toernooi ${played.filter(m => matchTypeOf(m) === "tour").length} wedstrijden</p>` : ""}
         ${standingsHtml}
         ${compHtml}
         <div>
@@ -9988,8 +10120,11 @@
       try {
         await statsRef.child("matches/" + s.id).set(entry);
         statsCache[s.id] = entry;
-        if (s.status === "played") updateFixtureFromMatch(snap).catch(() => {});
-        showToast(silent ? `📊 Opgeslagen in het seizoen (fase ${s.phase})` : "📊 Opgeslagen");
+        if (s.status === "played") {
+          updateTypedFixtureFromMatch(snap).then(done => { if (!done) return updateFixtureFromMatch(snap); }).catch(() => {});
+        }
+        const where = s.type === "friendly" ? "oefenwedstrijden" : s.type === "tour" ? "toernooi" : `fase ${s.phase}`;
+        showToast(silent ? `📊 Opgeslagen in het seizoen (${where})` : "📊 Opgeslagen");
         if (!document.getElementById("statsModal").classList.contains("hidden")) renderStats();
       } catch (e) {
         if (!silent) alert("Opslaan is niet gelukt. Controleer de verbinding.");
@@ -10318,6 +10453,14 @@
     }
     function awayLogoNow() {
       if (state.awayLogo) return state.awayLogo;
+      if (state.matchType === "friendly") return "";
+      if (state.matchType === "tour") {
+        try {
+          const t = tourGet(state.tourId), f = t && asObj(asObj(t.fixtures)[state.tourFx]);
+          const k = f ? (f.home === t.us ? f.away : f.home) : "";
+          return k ? teamLogo(tourAsComp(t), k) : "";
+        } catch (e) { return ""; }
+      }
       try {
         const c = compFor(state.phase);
         const k = oppKeyFor(c);
@@ -10389,6 +10532,14 @@
 
     // Positie + punten vóór de aftrap van de huidige (of bekeken) wedstrijd
     function getAutoStanding() {
+      if (state.matchType === "friendly") return null;
+      if (state.matchType === "tour") {
+        const t = tourGet(state.tourId), f = t && asObj(asObj(t.fixtures)[state.tourFx]);
+        if (!f || asObj(asObj(t.blocks)[f.b]).type !== "poule") return null;
+        const rows = computeStandings(tourAsComp(t, f.b), { excludeId: state.tourFx });
+        const pos = k => { const i = rows.findIndex(r => r.k === k); return i < 0 ? null : { rank: String(i + 1), points: String(rows[i].P) }; };
+        return { home: pos(t.us), away: pos(f.home === t.us ? f.away : f.home) };
+      }
       const c = compFor(state.phase);
       if (!c.us || !Object.keys(asObj(c.fixtures)).length) return null;
       const oppK = oppKeyFor(c);
@@ -10407,7 +10558,7 @@
       if (!box) return;
       const c = compFor(state.phase);
       const teams = compTeams(c);
-      if (!c.us || !Object.keys(teams).length) { box.classList.add("hidden"); return; }
+      if (!c.us || !Object.keys(teams).length || (state.matchType && state.matchType !== "comp")) { box.classList.add("hidden"); return; }
       box.classList.remove("hidden");
       const oppK = oppKeyFor(c);
       document.getElementById("compLinkNote").textContent = oppK
@@ -10513,7 +10664,8 @@
     function renderMainView() {
       const tabs = document.getElementById("viewTabs");
       if (!tabs) return;
-      const hasTable = hasCompForMatch();
+      const tourNow = state.matchType === "tour" && tourGet(state.tourId);
+      const hasTable = (state.matchType === "tour" ? Boolean(tourNow) : state.matchType === "friendly" ? friendlyList().length > 0 : hasCompForMatch()) || (isControl && !archiveMode);
       const hasSettings = isControl && !archiveMode;
       const view = (mainView === "table" && !hasTable) || (mainView === "settings" && !hasSettings) ? "live" : mainView;
       tabs.classList.remove("hidden");
@@ -10555,6 +10707,25 @@
     function renderTableView() {
       const box = document.getElementById("tableView");
       if (!box || box.classList.contains("hidden")) return;
+      const coachX = isCoachViewer() && !archiveMode;
+      const extras = coachX ? `
+        <div class="pt-2 mt-1 border-t border-neutral-800 space-y-2">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">🔒 Beheer · andere wedstrijden</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openFriendlySheet('')" class="py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-neutral-100 text-xs font-extrabold">🤝 + Oefenwedstrijd</button>
+            <button type="button" onclick="openTourSheet('')" class="py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">🏅 + Toernooi</button>
+          </div>
+          <button type="button" onclick="openStatsModal(); selectStatsPhase('toer')" class="w-full py-2 rounded-xl bg-neutral-900 border border-neutral-800 text-neutral-300 text-[11px] font-bold">Alle toernooien &amp; oefenwedstrijden bekijken / bewerken</button>
+        </div>` : "";
+      if (state.matchType === "tour" && tourGet(state.tourId)) {
+        box.innerHTML = tournamentHtml(state.tourId, coachX) + extras;
+        return;
+      }
+      if (state.matchType === "friendly") {
+        box.innerHTML = `<div class="rounded-xl bg-neutral-900 border border-neutral-800 p-3 text-xs text-neutral-300">🤝 <b>Oefenwedstrijd</b> — telt niet mee voor de stand van de competitie.</div>` + friendliesHtml(coachX) + extras;
+        return;
+      }
+      if (!hasCompForMatch()) { box.innerHTML = (coachX ? `<p class="text-xs text-neutral-400 text-center py-2">Nog geen competitie voor fase ${Number(state.phase) || 3}.</p>` + renderCompSection(Number(state.phase) || 3, true) : "") + extras; return; }
       const phase = Number(state.phase) || 3;
       const c = compFor(phase);
       const live = liveFixtureInfo(c, phase);
@@ -10574,7 +10745,7 @@
           ${coach ? `<p class="text-[10px] text-neutral-500 mt-1">Met ✏️ vul je de uitslagen van de andere wedstrijden in; de stand past zich direct aan.</p>` : ""}
         </div>` : "";
       box.innerHTML = standingsTableHtml(c, live, true) + roundHtml +
-        `<button type="button" onclick="openStatsModal(); selectStatsPhase('${phase}')" class="w-full py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-neutral-200 text-xs font-bold">📅 Volledig programma &amp; uitslagen fase ${phase}</button>`;
+        `<button type="button" onclick="openStatsModal(); selectStatsPhase('${phase}')" class="w-full py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-neutral-200 text-xs font-bold">📅 Volledig programma &amp; uitslagen fase ${phase}</button>` + extras;
     }
 
     // Na de eindstand: uitslag van onze wedstrijd in het programma zetten
@@ -10785,6 +10956,877 @@
         closeModal("teamsModal");
         showToast("✅ Competitie opgeslagen");
       } catch (e) { alert("Opslaan is niet gelukt."); }
+    }
+
+
+    // ==============================================
+    // OEFENWEDSTRIJDEN EN TOERNOOIEN
+    // ==============================================
+    // Opslag: wedstrijden/<code>_stats/friendlies/<id>   = { date, time, opp, isHome, place, status, gf, ga }
+    //         wedstrijden/<code>_stats/tournaments/<tid> = { name, date, place, pc, dur, us, teams, blocks, fixtures }
+    //           blocks/<bid>   = { type: "poule" | "ko", name, order, teams: { key: true } }
+    //           fixtures/<fid> = { b, label, home, away, hsrc, asrc, time, order, status, hs, as, ph, pa }
+    let friendlyData = {};
+    let tourData = {};
+    let sheetSave = null, sheetDelete = null;
+
+    const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const inputCls = "w-full text-xs bg-neutral-800 text-white border border-neutral-700 rounded-lg px-2 py-2";
+
+    // ---------- algemeen invulvenster ----------
+    function openSheet({ title, html, saveLabel = "Opslaan", onSave, deleteLabel, onDelete }) {
+      let el = document.getElementById("jkSheet");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "jkSheet";
+        el.className = "modal-overlay fixed inset-0 bg-black/75 hidden items-end sm:items-center justify-center z-[55]";
+        el.innerHTML = `<div class="bg-neutral-950 border border-neutral-800 text-neutral-100 w-full max-w-md rounded-2xl p-4 space-y-3 shadow-2xl max-h-[92dvh] overflow-y-auto overscroll-contain">
+          <div class="flex justify-between items-center gap-2"><h3 id="jkSheetTitle" class="font-extrabold text-base text-red-400"></h3>
+          <button type="button" onclick="closeModal('jkSheet')" class="text-neutral-400 text-2xl font-bold w-10 h-10 -mr-2 -my-1 shrink-0 flex items-center justify-center rounded-lg" aria-label="Sluiten">&times;</button></div>
+          <div id="jkSheetBody" class="space-y-2.5"></div>
+          <div class="flex gap-2 pt-1"><button type="button" id="jkSheetDel" onclick="sheetDelete && sheetDelete()" class="py-2.5 px-3 rounded-xl border border-red-800 bg-red-950/70 text-red-200 text-xs font-extrabold"></button>
+          <button type="button" onclick="closeModal('jkSheet')" class="flex-1 py-2.5 rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-200 text-xs font-bold">Annuleren</button>
+          <button type="button" id="jkSheetSave" onclick="sheetSave && sheetSave()" class="flex-1 py-2.5 rounded-xl bg-red-700 text-white text-xs font-extrabold"></button></div>
+        </div>`;
+        document.body.appendChild(el);
+      }
+      document.getElementById("jkSheetTitle").textContent = title;
+      document.getElementById("jkSheetBody").innerHTML = html;
+      document.getElementById("jkSheetSave").textContent = saveLabel;
+      document.getElementById("jkSheetSave").style.display = onSave ? "" : "none";
+      const del = document.getElementById("jkSheetDel");
+      del.textContent = deleteLabel || "";
+      del.style.display = onDelete ? "" : "none";
+      sheetSave = onSave; sheetDelete = onDelete || null;
+      openModal("jkSheet");
+    }
+    const sv = id => { const e = document.getElementById(id); return e ? String(e.value || "").trim() : ""; };
+    const field = (label, inner) => `<label class="block"><span class="block text-[11px] font-bold text-neutral-400 mb-1">${label}</span>${inner}</label>`;
+
+    // ---------- oefenwedstrijden ----------
+    function friendlyList() {
+      return Object.entries(asObj(friendlyData)).filter(([, f]) => f && f.opp).map(([id, f]) => ({ id, ...f }))
+        .sort((a, b) => String(a.date + (a.time || "")).localeCompare(String(b.date + (b.time || ""))));
+    }
+
+    function openFriendlySheet(id, pickAfter) {
+      if (!isCoachViewer()) return;
+      const f = id ? asObj(friendlyData[id]) : { date: todayISO(), isHome: true, status: "planned" };
+      openSheet({
+        title: id ? "🤝 Oefenwedstrijd" : "➕ Nieuwe oefenwedstrijd",
+        html: `
+          ${field("Tegenstander", `<input id="frOpp" type="text" maxlength="60" value="${esc(f.opp || "")}" placeholder="bv. SV Bemmel JO11-1" class="${inputCls}" />`)}
+          <div class="grid grid-cols-2 gap-2">
+            ${field("Datum", `<input id="frDate" type="date" value="${esc(f.date || "")}" class="${inputCls}" />`)}
+            ${field("Aftrap", `<input id="frTime" type="time" value="${esc(f.time || "")}" class="${inputCls}" />`)}
+          </div>
+          ${field("Thuis of uit", `<select id="frHome" class="${inputCls}"><option value="1" ${f.isHome !== false ? "selected" : ""}>🏠 Thuis</option><option value="0" ${f.isHome === false ? "selected" : ""}>🚌 Uit</option></select>`)}
+          ${field("Plaats (optioneel)", `<input id="frPlace" type="text" maxlength="80" value="${esc(f.place || "")}" class="${inputCls}" />`)}
+          ${field("Status", `<select id="frStatus" onchange="document.getElementById('frScore').classList.toggle('hidden', this.value !== 'played')" class="${inputCls}">
+            <option value="planned" ${f.status === "planned" || !f.status ? "selected" : ""}>Gepland</option>
+            <option value="played" ${f.status === "played" ? "selected" : ""}>Gespeeld</option>
+            <option value="cancelled" ${f.status === "cancelled" ? "selected" : ""}>Afgelast</option></select>`)}
+          <div id="frScore" class="${f.status === "played" ? "" : "hidden"} grid grid-cols-2 gap-2">
+            ${field("Jonge Kracht", `<input id="frGf" type="number" min="0" value="${esc(f.gf ?? "")}" class="${inputCls} text-center" />`)}
+            ${field("Tegenstander", `<input id="frGa" type="number" min="0" value="${esc(f.ga ?? "")}" class="${inputCls} text-center" />`)}
+          </div>
+          <p class="text-[10px] text-neutral-500">Telt niet mee voor de competitie. Doelpunten en minuten zie je apart onder <b>Oefen</b> in Seizoen &amp; uitslagen.</p>`,
+        onSave: async () => {
+          const opp = sv("frOpp").slice(0, 60), date = sv("frDate");
+          if (!opp) { alert("Vul de tegenstander in."); return; }
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { alert("Kies een datum."); return; }
+          const status = sv("frStatus");
+          const gf = parseInt(sv("frGf"), 10), ga = parseInt(sv("frGa"), 10);
+          if (status === "played" && (!Number.isFinite(gf) || !Number.isFinite(ga))) { alert("Vul de uitslag in."); return; }
+          const key = id || `${date}_${slugify(opp)}`;
+          const data = { date, time: sv("frTime"), opp, isHome: sv("frHome") === "1", place: sv("frPlace").slice(0, 80), status,
+            gf: status === "played" ? gf : null, ga: status === "played" ? ga : null };
+          try {
+            await statsRef.child("friendlies/" + key).set(data);
+            friendlyData[key] = data;
+            closeModal("jkSheet");
+            showToast("✅ Oefenwedstrijd opgeslagen");
+            if (pickAfter) pickFriendly(key);
+            refreshTypeViews();
+          } catch (e) { alert("Opslaan is niet gelukt."); }
+        },
+        deleteLabel: "🗑️",
+        onDelete: id ? async () => {
+          if (!(await jkConfirm(`${f.opp} (${shortDate(f.date)})`, { title: "Oefenwedstrijd verwijderen?", ok: "Verwijderen", danger: true }))) return;
+          await statsRef.child("friendlies/" + id).remove().catch(() => {});
+          delete friendlyData[id];
+          closeModal("jkSheet"); refreshTypeViews();
+        } : null
+      });
+    }
+
+    function friendlyRowHtml(f, coach) {
+      const live = state.matchType === "friendly" && state.friendlyId === f.id && hasMatchStarted() && !archiveMode;
+      const jk = state.homeName || "Jonge Kracht";
+      const [hn, an] = f.isHome !== false ? [jk, f.opp] : [f.opp, jk];
+      let mid;
+      if (live) {
+        const a = Number(state.homeScore) || 0, b = Number(state.awayScore) || 0;
+        mid = `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-black tabular-nums">${f.isHome !== false ? `${a}-${b}` : `${b}-${a}`}</span>`;
+      } else if (f.status === "played") mid = `<span class="font-black tabular-nums">${f.isHome !== false ? `${f.gf}-${f.ga}` : `${f.ga}-${f.gf}`}</span>`;
+      else if (f.status === "cancelled") mid = `<span class="text-[10px] font-bold text-neutral-500">afgelast</span>`;
+      else mid = `<span class="text-[11px] font-bold text-neutral-400 tabular-nums">${esc(f.time || "–")}</span>`;
+      const entry = f.status === "played" ? statsMatches().find(m => m.friendlyId === f.id || (m.type === "friendly" && m.date === f.date && teamNorm(m.opponent) === teamNorm(f.opp))) : null;
+      const inner = `<span class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs ${f.status === "cancelled" ? "line-through text-neutral-500" : ""}">
+        <span class="truncate text-right ${f.isHome !== false ? "font-extrabold" : "font-semibold"}">${esc(hn)}</span><span class="text-center min-w-[2.75rem]">${mid}</span><span class="truncate ${f.isHome === false ? "font-extrabold" : "font-semibold"}">${esc(an)}</span></span>`;
+      const main = entry
+        ? `<button type="button" onclick="openStatsMatch(${jsArg(entry.id)})" class="flex-1 min-w-0 py-1.5 px-1 rounded-lg hover:bg-neutral-800 text-left">${inner}</button>`
+        : `<div class="flex-1 min-w-0 py-1.5 px-1">${inner}</div>`;
+      return `<div class="flex items-center gap-1">${main}${coach ? `<button type="button" onclick="openFriendlySheet(${jsArg(f.id)})" aria-label="Bewerken" class="w-9 h-9 shrink-0 rounded-lg bg-neutral-800 border border-neutral-700 text-xs">✏️</button>` : ""}</div>`;
+    }
+
+    function friendliesHtml(coach) {
+      const list = friendlyList();
+      const up = list.filter(f => f.status === "planned");
+      const done = list.filter(f => f.status !== "planned").reverse();
+      return `
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">🤝 Oefenwedstrijden</div>
+            ${coach ? `<button type="button" onclick="openFriendlySheet('')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold">➕ Oefenwedstrijd</button>` : ""}
+          </div>
+          <div class="rounded-xl bg-neutral-900 border border-neutral-800 px-1.5 py-1 space-y-1">
+            ${up.length ? `<div class="text-[10px] font-extrabold text-emerald-400 px-1 pt-1">KOMEND</div>${fixturesByDateHtml(up, f => friendlyRowHtml(f, coach))}` : ""}
+            ${done.length ? `<div class="text-[10px] font-extrabold text-neutral-400 px-1 pt-2">UITSLAGEN</div>${fixturesByDateHtml(done, f => friendlyRowHtml(f, coach))}` : ""}
+            ${!list.length ? `<p class="text-xs text-neutral-500 text-center py-3">Nog geen oefenwedstrijden.</p>` : ""}
+          </div>
+        </div>`;
+    }
+
+    // ---------- toernooien: rekenwerk ----------
+    function tourList() {
+      return Object.entries(asObj(tourData)).filter(([, t]) => t && t.name).map(([id, t]) => ({ id, ...t }))
+        .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    }
+    function tourGet(tid) { const t = asObj(tourData[tid]); return t.name ? t : null; }
+    function tourBlocks(t) {
+      return Object.entries(asObj(t.blocks)).map(([id, b]) => ({ id, ...asObj(b) }))
+        .sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
+    }
+    function tourFixtures(t, bid) {
+      return Object.entries(asObj(t.fixtures)).filter(([, f]) => f && (!bid || f.b === bid)).map(([id, f]) => ({ id, ...f }))
+        .sort((a, b) => ((Number(a.order) || 0) - (Number(b.order) || 0)) || String(a.time || "").localeCompare(String(b.time || "")));
+    }
+    // toernooi (of één poule) in de vorm van een competitie, zodat stand en logo's dezelfde code gebruiken
+    function tourAsComp(t, bid) {
+      const teams = asObj(t.teams);
+      let sub = teams;
+      if (bid) {
+        const b = asObj(asObj(t.blocks)[bid]);
+        const keys = Object.keys(asObj(b.teams));
+        sub = {}; keys.forEach(k => { if (teams[k]) sub[k] = teams[k]; });
+      }
+      const fx = {};
+      Object.entries(asObj(t.fixtures)).forEach(([id, f]) => { if (f && (!bid || f.b === bid)) fx[id] = f; });
+      return { name: bid ? (asObj(asObj(t.blocks)[bid]).name || "") : t.name, us: t.us, teams: sub, fixtures: fx };
+    }
+    // alle wedstrijden van een poule: iedereen één keer tegen iedereen (roundrobin, cirkel-methode)
+    function roundRobin(keys) {
+      const arr = keys.slice();
+      if (arr.length < 2) return [];
+      if (arr.length % 2) arr.push(null);
+      const n = arr.length, out = [];
+      for (let r = 0; r < n - 1; r++) {
+        for (let i = 0; i < n / 2; i++) {
+          const a = arr[i], b = arr[n - 1 - i];
+          if (a && b) out.push(r % 2 ? [b, a] : [a, b]);
+        }
+        arr.splice(1, 0, arr.pop());
+      }
+      return out;
+    }
+    function tourLive(t, tid) {
+      if (archiveMode || state.matchType !== "tour" || state.tourId !== tid || !state.tourFx || !hasMatchStarted()) return null;
+      const f = asObj(asObj(t.fixtures)[state.tourFx]);
+      if (!f.home) return null;
+      const jk = Number(state.homeScore) || 0, opp = Number(state.awayScore) || 0;
+      const usHome = f.home === t.us;
+      return { id: state.tourFx, hs: usHome ? jk : opp, as: usHome ? opp : jk, final: state.period === "EINDSTAND" };
+    }
+    function koResult(f) {
+      if (!f || f.status !== "played" || !f.home || !f.away) return null;
+      const hs = Number(f.hs) || 0, as = Number(f.as) || 0;
+      let w = hs > as ? "h" : hs < as ? "a" : "";
+      if (!w && f.ph !== undefined && f.ph !== null && f.pa !== undefined && f.pa !== null && Number(f.ph) !== Number(f.pa)) w = Number(f.ph) > Number(f.pa) ? "h" : "a";
+      if (!w) return null;
+      return { winner: w === "h" ? f.home : f.away, loser: w === "h" ? f.away : f.home };
+    }
+    // bron van een knock-out plek: "P:<poule>:<plaats>", "W:<wedstrijd>" (winnaar) of "L:<wedstrijd>" (verliezer)
+    function srcLabel(t, src) {
+      const m = String(src || "").split(":");
+      if (m[0] === "P") { const b = asObj(asObj(t.blocks)[m[1]]); return `${m[2]}e ${b.name || "poule"}`; }
+      if (m[0] === "W" || m[0] === "L") { const f = asObj(asObj(t.fixtures)[m[1]]); return `${m[0] === "W" ? "Winnaar" : "Verliezer"} ${f.label || "wedstrijd"}`; }
+      return "";
+    }
+    function resolveSrc(t, src) {
+      const m = String(src || "").split(":");
+      if (m[0] === "P") {
+        const rows = computeStandings(tourAsComp(t, m[1]));
+        const r = rows[(Number(m[2]) || 0) - 1];
+        return r && r.G > 0 ? r.k : "";
+      }
+      if (m[0] === "W" || m[0] === "L") {
+        const res = koResult(asObj(asObj(t.fixtures)[m[1]]));
+        return res ? (m[0] === "W" ? res.winner : res.loser) : "";
+      }
+      return "";
+    }
+    function pouleDone(t, bid) { return tourFixtures(t, bid).every(f => f.status === "played" || f.status === "cancelled"); }
+
+    // ---------- toernooien: tonen ----------
+    function tourTeamCell(t, k, src, align) {
+      if (!k) return `<span class="min-w-0 truncate italic text-neutral-500 ${align === "right" ? "text-right" : ""}">${esc(srcLabel(t, src) || "nog niet bekend")}</span>`;
+      return teamCell(tourAsComp(t), k, align);
+    }
+    function tourFxRowHtml(t, tid, f, live, coach) {
+      const isLive = live && live.id === f.id;
+      const cancelled = f.status === "cancelled";
+      let mid;
+      if (isLive) mid = `<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-black tabular-nums">${live.hs}-${live.as}</span>`;
+      else if (f.status === "played") mid = `<span class="font-black tabular-nums">${esc(f.hs)}-${esc(f.as)}</span>${(f.ph !== undefined && f.ph !== null && f.ph !== "") ? `<span class="block text-[9px] text-neutral-400">pen. ${esc(f.ph)}-${esc(f.pa)}</span>` : ""}`;
+      else if (cancelled) mid = `<span class="text-[10px] font-bold text-neutral-500">afgelast</span>`;
+      else mid = `<span class="text-[11px] font-bold text-neutral-400 tabular-nums">${esc(f.time || "–")}</span>`;
+      const ours = f.home === t.us || f.away === t.us;
+      const entry = f.status === "played" && ours ? statsMatches().find(m => m.tourId === tid && m.tourFx === f.id) : null;
+      const inner = `${f.label ? `<span class="block text-[10px] font-extrabold text-amber-400 px-0.5">${esc(f.label)}</span>` : ""}<span class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs ${cancelled ? "line-through text-neutral-500" : ""}">${tourTeamCell(t, f.home, f.hsrc, "right")}<span class="text-center min-w-[2.75rem] leading-tight">${mid}</span>${tourTeamCell(t, f.away, f.asrc, "left")}</span>`;
+      const main = entry
+        ? `<button type="button" onclick="openStatsMatch(${jsArg(entry.id)})" class="flex-1 min-w-0 py-1.5 px-1 rounded-lg hover:bg-neutral-800 text-left">${inner}</button>`
+        : `<div class="flex-1 min-w-0 py-1.5 px-1 ${ours ? "rounded-lg bg-red-950/30" : ""}">${inner}</div>`;
+      return `<div class="flex items-center gap-1">${main}${coach ? `<button type="button" onclick="openTourFxSheet(${jsArg(tid)}, ${jsArg(f.id)})" aria-label="Wedstrijd bewerken" class="w-9 h-9 shrink-0 rounded-lg bg-neutral-800 border border-neutral-700 text-xs">✏️</button>` : ""}</div>`;
+    }
+
+    function tournamentHtml(tid, coach) {
+      const t = tourGet(tid);
+      if (!t) return "";
+      const live = tourLive(t, tid);
+      const blocks = tourBlocks(t);
+      const meta = [t.date ? "📅 " + shortDate(t.date) : "", t.place ? "📍 " + t.place : "", `⏱️ ${PERIOD_MODE_NAMES[Number(t.pc) || 1] || "1 deel"} × ${Number(t.dur) || 10} min`].filter(Boolean).join(" · ");
+      const blockHtml = blocks.map(b => {
+        const fx = tourFixtures(t, b.id);
+        const head = `<div class="flex items-center justify-between gap-2 mb-1">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider ${b.type === "ko" ? "text-amber-400" : "text-neutral-400"}">${b.type === "ko" ? "🏆" : "📋"} ${esc(b.name || "")}</div>
+            ${coach ? `<button type="button" onclick="openTourBlockSheet(${jsArg(tid)}, ${jsArg(b.id)})" class="px-2 py-1 rounded-lg bg-neutral-800 border border-neutral-700 text-[11px] font-bold">✏️ ${b.type === "ko" ? "Ronde" : "Poule"}</button>` : ""}
+          </div>`;
+        if (b.type === "poule") {
+          const c = tourAsComp(t, b.id);
+          const table = Object.keys(c.teams).length ? standingsTableHtml(c, live, true).replace(/📋 Stand · [^<]*/, "📋 Stand") : "";
+          return `<div class="space-y-1.5">${head}${table}
+            <div class="rounded-xl bg-neutral-900 border border-neutral-800 px-1.5 py-1">${fx.length ? fx.map(f => tourFxRowHtml(t, tid, f, live, coach)).join("") : `<p class="text-xs text-neutral-500 text-center py-2">Nog geen wedstrijden.</p>`}</div></div>`;
+        }
+        return `<div class="space-y-1.5">${head}
+          <div class="rounded-xl bg-neutral-900 border border-amber-700/40 px-1.5 py-1">${fx.length ? fx.map(f => tourFxRowHtml(t, tid, f, live, coach)).join("") : `<p class="text-xs text-neutral-500 text-center py-2">Nog geen wedstrijden.</p>`}</div></div>`;
+      }).join("");
+      const koOpen = coach && tourFixtures(t).some(f => f.status !== "played" && ((!f.home && f.hsrc) || (!f.away && f.asrc)));
+      return `
+        <div class="space-y-3">
+          <div class="rounded-xl bg-gradient-to-br from-amber-700 via-amber-600 to-amber-800 text-white p-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0"><div class="text-base font-black leading-tight">🏅 ${esc(t.name)}</div><div class="text-[11px] opacity-90 mt-0.5">${esc(meta)}</div></div>
+              ${coach ? `<button type="button" onclick="openTourSheet(${jsArg(tid)})" class="shrink-0 px-2.5 py-1.5 rounded-lg bg-black/25 text-[11px] font-extrabold">⚙️ Toernooi</button>` : ""}
+            </div>
+          </div>
+          ${blockHtml || `<p class="text-xs text-neutral-500 text-center">Nog geen poules of rondes.</p>`}
+          ${coach ? `<div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="addTourBlock(${jsArg(tid)}, 'poule')" class="py-2 rounded-xl bg-neutral-900 border border-dashed border-neutral-600 text-neutral-200 text-[11px] font-extrabold">➕ Poule</button>
+            <button type="button" onclick="addTourBlock(${jsArg(tid)}, 'ko')" class="py-2 rounded-xl bg-neutral-900 border border-dashed border-amber-700/70 text-amber-300 text-[11px] font-extrabold">➕ Knock-out ronde</button>
+          </div>
+          ${koOpen ? `<button type="button" onclick="fillKnockout(${jsArg(tid)})" class="w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-extrabold">🔄 Knock-out invullen volgens de stand</button>` : ""}` : ""}
+        </div>`;
+    }
+
+    function toursOverviewHtml(coach) {
+      const list = tourList();
+      return `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">🏅 Toernooien</div>
+            ${coach ? `<button type="button" onclick="openTourSheet('')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-extrabold">➕ Toernooi</button>` : ""}
+          </div>
+          ${list.length ? list.map(t => `<details ${state.tourId === t.id || list.length === 1 ? "open" : ""} class="rounded-xl bg-neutral-900/60 border border-neutral-800 p-2">
+              <summary class="cursor-pointer text-xs font-extrabold py-1">🏅 ${esc(t.name)} <span class="font-semibold text-neutral-400">· ${esc(shortDate(t.date))}</span></summary>
+              <div class="pt-2">${tournamentHtml(t.id, coach)}</div></details>`).join("")
+            : `<p class="text-xs text-neutral-500 text-center py-3 rounded-xl bg-neutral-900 border border-neutral-800">Nog geen toernooien.</p>`}
+        </div>`;
+    }
+
+    // ---------- toernooien: aanmaken / bewerken ----------
+    let tourTeamsDraft = [];
+    function renderTourTeams() {
+      const box = document.getElementById("trTeams");
+      if (!box) return;
+      box.innerHTML = tourTeamsDraft.map((tm, i) => `
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="tourTeamsDraft.forEach((x, j) => x.us = j === ${i}); renderTourTeams()" aria-label="Ons team" class="w-9 h-9 shrink-0 rounded-lg ${tm.us ? "bg-red-700" : "bg-neutral-800"} text-sm">${tm.us ? "⭐" : "☆"}</button>
+          <input type="text" value="${esc(tm.name)}" maxlength="40" oninput="tourTeamsDraft[${i}].name = this.value" placeholder="Teamnaam" class="${inputCls} flex-1 min-w-0" />
+          <button type="button" onclick="tourTeamsDraft.splice(${i}, 1); renderTourTeams()" aria-label="Verwijderen" class="w-9 h-9 shrink-0 rounded-lg bg-neutral-800 text-neutral-400 text-xs">✕</button>
+        </div>`).join("");
+    }
+    function addTourTeamRow() { tourTeamsDraft.push({ k: "", name: "", us: false }); renderTourTeams(); }
+
+    function openTourSheet(tid) {
+      if (!isCoachViewer()) return;
+      const t = tid ? tourGet(tid) : null;
+      const isNew = !t;
+      const tt = t || { name: "", date: todayISO(), place: "", pc: 1, dur: 10 };
+      tourTeamsDraft = t
+        ? Object.entries(asObj(t.teams)).map(([k, x]) => ({ k, name: String(asObj(x).name || k), us: k === t.us }))
+        : [{ k: "", name: state.homeName || "Jonge Kracht", us: true }, { k: "", name: "", us: false }, { k: "", name: "", us: false }, { k: "", name: "", us: false }];
+      const pcSel = [1, 2, 4].map(n => `<option value="${n}" ${Number(tt.pc || 1) === n ? "selected" : ""}>${PERIOD_MODE_NAMES[n]}</option>`).join("");
+      openSheet({
+        title: isNew ? "🏅 Nieuw toernooi" : "⚙️ Toernooi",
+        html: `
+          ${field("Naam", `<input id="trName" type="text" maxlength="60" value="${esc(tt.name)}" placeholder="bv. Paastoernooi Bemmel" class="${inputCls}" />`)}
+          <div class="grid grid-cols-2 gap-2">
+            ${field("Datum", `<input id="trDate" type="date" value="${esc(tt.date || "")}" class="${inputCls}" />`)}
+            ${field("Plaats", `<input id="trPlace" type="text" maxlength="80" value="${esc(tt.place || "")}" class="${inputCls}" />`)}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${field("Per wedstrijd", `<select id="trPc" class="${inputCls}">${pcSel}</select>`)}
+            ${field("Minuten per deel", `<input id="trDur" type="number" min="1" max="60" value="${esc(tt.dur || 10)}" class="${inputCls} text-center" />`)}
+          </div>
+          <div>
+            <span class="block text-[11px] font-bold text-neutral-400 mb-1">Teams <span class="font-normal">(⭐ = ons team)</span></span>
+            <div id="trTeams" class="space-y-1.5"></div>
+            <button type="button" onclick="addTourTeamRow()" class="mt-1.5 w-full py-2 rounded-lg bg-neutral-900 border border-dashed border-neutral-600 text-neutral-300 text-[11px] font-bold">➕ Team</button>
+          </div>
+          ${isNew ? `
+          <div>
+            <span class="block text-[11px] font-bold text-neutral-400 mb-1">Opzet</span>
+            <div class="space-y-1.5 text-xs">
+              <label class="flex items-start gap-2 p-2 rounded-lg bg-neutral-900 border border-neutral-800"><input type="radio" name="trTpl" value="league" checked class="mt-0.5" /><span><b>Alleen poule</b><span class="block text-[10px] text-neutral-400">Iedereen tegen iedereen, de meeste punten wint.</span></span></label>
+              <label class="flex items-start gap-2 p-2 rounded-lg bg-neutral-900 border border-neutral-800"><input type="radio" name="trTpl" value="final" class="mt-0.5" /><span><b>Poule + finale</b><span class="block text-[10px] text-neutral-400">Daarna speelt de 1e tegen de 2e om de beker.</span></span></label>
+              <label class="flex items-start gap-2 p-2 rounded-lg bg-neutral-900 border border-neutral-800"><input type="radio" name="trTpl" value="cup" class="mt-0.5" /><span><b>Poules + knock-out</b><span class="block text-[10px] text-neutral-400">Bv. 2 poules → halve finales → finale (zoals de Champions League).</span>
+                <select id="trPoules" class="mt-1 text-xs bg-neutral-800 text-white border border-neutral-700 rounded-lg px-2 py-1"><option value="2">2 poules (halve finales + finale)</option><option value="4">4 poules (kwartfinales + halve finales + finale)</option></select></span></label>
+            </div>
+            <p class="text-[10px] text-neutral-500 mt-1">Daarna kun je poules en rondes nog aanpassen, toevoegen of weghalen.</p>
+          </div>` : ""}`,
+        saveLabel: isNew ? "Toernooi maken" : "Opslaan",
+        onSave: () => saveTour(tid),
+        deleteLabel: "🗑️",
+        onDelete: isNew ? null : async () => {
+          if (!(await jkConfirm(`${t.name} en alle uitslagen ervan verdwijnen. Opgeslagen wedstrijden van ons blijven in het seizoen.`, { title: "Toernooi verwijderen?", ok: "Verwijderen", danger: true }))) return;
+          await statsRef.child("tournaments/" + tid).remove().catch(() => {});
+          delete tourData[tid];
+          closeModal("jkSheet"); refreshTypeViews();
+        }
+      });
+      renderTourTeams();
+    }
+
+    async function saveTour(tid) {
+      const name = sv("trName").slice(0, 60);
+      if (!name) { alert("Geef het toernooi een naam."); return; }
+      const old = tid ? tourGet(tid) : null;
+      const teams = {}; let us = "";
+      for (const tm of tourTeamsDraft) {
+        const n = String(tm.name || "").trim();
+        if (!n) continue;
+        let k = tm.k || teamNorm(n) || newId("t");
+        while (teams[k] && !tm.k) k += "x";
+        teams[k] = { name: n.slice(0, 40), ...(old && asObj(old.teams)[k] && asObj(old.teams)[k].logo ? { logo: asObj(old.teams)[k].logo } : {}) };
+        if (tm.us) us = k;
+      }
+      if (!us) { alert("Kies met ⭐ welk team van ons is."); return; }
+      if (Object.keys(teams).length < 2) { alert("Voeg minstens twee teams toe."); return; }
+      const base = { name, date: sv("trDate"), place: sv("trPlace").slice(0, 80), pc: Number(sv("trPc")) || 1, dur: Math.max(1, Math.min(60, Number(sv("trDur")) || 10)), us, teams };
+      try {
+        if (old) {
+          await statsRef.child("tournaments/" + tid).update(base);
+        } else {
+          tid = newId("t");
+          const tplEl = document.querySelector('input[name="trTpl"]:checked');
+          const built = buildTemplate(tplEl ? tplEl.value : "league", Object.keys(teams), Number(sv("trPoules")) || 2);
+          await statsRef.child("tournaments/" + tid).set({ ...base, ...built });
+        }
+        closeModal("jkSheet");
+        showToast("✅ Toernooi opgeslagen");
+        refreshTypeViews();
+      } catch (e) { alert("Opslaan is niet gelukt."); }
+    }
+
+    // plantjes om snel te beginnen
+    function buildTemplate(tpl, keys, nPoules) {
+      const blocks = {}, fixtures = {};
+      let fo = 0;
+      const addPoule = (bid, name, ks, order) => {
+        const tm = {}; ks.forEach(k => { tm[k] = true; });
+        blocks[bid] = { type: "poule", name, order, teams: tm };
+        roundRobin(ks).forEach(([h, a]) => { fixtures[newId("f")] = { b: bid, home: h, away: a, status: "planned", order: ++fo }; });
+      };
+      const addKo = (bid, name, order, games) => {
+        blocks[bid] = { type: "ko", name, order };
+        const ids = [];
+        games.forEach(g => { const id = "k" + bid + ids.length; ids.push(id); fixtures[id] = { b: bid, label: g.label, hsrc: g.h, asrc: g.a, status: "planned", order: ++fo }; });
+        return ids;
+      };
+      if (tpl === "league" || keys.length < 4) {
+        addPoule("p1", "Poule", keys, 1);
+      } else if (tpl === "final") {
+        addPoule("p1", "Poule", keys, 1);
+        addKo("ko1", "Finale", 2, [{ label: "Finale", h: "P:p1:1", a: "P:p1:2" }]);
+      } else {
+        const n = nPoules === 4 && keys.length >= 8 ? 4 : 2;
+        const letters = "ABCD";
+        const groups = Array.from({ length: n }, () => []);
+        keys.forEach((k, i) => groups[i % n].push(k));
+        groups.forEach((g, i) => addPoule("p" + (i + 1), "Poule " + letters[i], g, i + 1));
+        if (n === 2) {
+          const sf = addKo("ko1", "Halve finales", 3, [{ label: "Halve finale 1", h: "P:p1:1", a: "P:p2:2" }, { label: "Halve finale 2", h: "P:p2:1", a: "P:p1:2" }]);
+          addKo("ko2", "Finale", 4, [{ label: "Finale", h: "W:" + sf[0], a: "W:" + sf[1] }]);
+        } else {
+          const qf = addKo("ko1", "Kwartfinales", 5, [
+            { label: "Kwartfinale 1", h: "P:p1:1", a: "P:p2:2" }, { label: "Kwartfinale 2", h: "P:p2:1", a: "P:p1:2" },
+            { label: "Kwartfinale 3", h: "P:p3:1", a: "P:p4:2" }, { label: "Kwartfinale 4", h: "P:p4:1", a: "P:p3:2" }]);
+          const sf = addKo("ko2", "Halve finales", 6, [{ label: "Halve finale 1", h: "W:" + qf[0], a: "W:" + qf[2] }, { label: "Halve finale 2", h: "W:" + qf[1], a: "W:" + qf[3] }]);
+          addKo("ko3", "Finale", 7, [{ label: "Finale", h: "W:" + sf[0], a: "W:" + sf[1] }]);
+        }
+      }
+      return { blocks, fixtures };
+    }
+
+    async function addTourBlock(tid, type) {
+      const t = tourGet(tid);
+      if (!t || !isCoachViewer()) return;
+      const blocks = tourBlocks(t);
+      const order = blocks.length ? Math.max(...blocks.map(b => Number(b.order) || 0)) + 1 : 1;
+      const bid = newId("b");
+      const nP = blocks.filter(b => b.type === "poule").length;
+      const data = type === "poule"
+        ? { type, name: nP ? "Poule " + "ABCDEFGH"[nP] : "Poule", order, teams: {} }
+        : { type, name: "Knock-out", order };
+      await statsRef.child(`tournaments/${tid}/blocks/${bid}`).set(data).catch(() => {});
+      tourData[tid].blocks = { ...asObj(tourData[tid].blocks), [bid]: data };
+      openTourBlockSheet(tid, bid);
+    }
+
+    function openTourBlockSheet(tid, bid) {
+      const t = tourGet(tid);
+      const b = t && asObj(asObj(t.blocks)[bid]);
+      if (!b || !isCoachViewer()) return;
+      const c = tourAsComp(t);
+      const teamOpts = Object.keys(asObj(t.teams)).sort((x, y) => teamName(c, x).localeCompare(teamName(c, y)));
+      const html = b.type === "poule" ? `
+          ${field("Naam", `<input id="blName" type="text" maxlength="40" value="${esc(b.name || "")}" class="${inputCls}" />`)}
+          <div><span class="block text-[11px] font-bold text-neutral-400 mb-1">Teams in deze poule</span>
+            <div class="grid grid-cols-2 gap-1.5">${teamOpts.map(k => `<label class="flex items-center gap-2 p-2 rounded-lg bg-neutral-900 border border-neutral-800 text-xs"><input type="checkbox" class="bl-team" value="${esc(k)}" ${asObj(b.teams)[k] ? "checked" : ""} /><span class="truncate">${esc(teamName(c, k))}</span></label>`).join("")}</div></div>
+          <label class="flex items-start gap-2 p-2 rounded-lg bg-neutral-900 border border-neutral-800 text-xs"><input id="blGen" type="checkbox" ${tourFixtures(t, bid).length ? "" : "checked"} class="mt-0.5" /><span><b>Wedstrijden (opnieuw) maken</b><span class="block text-[10px] text-neutral-400">Iedereen één keer tegen iedereen. Al gespeelde wedstrijden blijven staan.</span></span></label>`
+        : `
+          ${field("Naam van de ronde", `<input id="blName" type="text" maxlength="40" value="${esc(b.name || "")}" placeholder="bv. Halve finales" class="${inputCls}" />`)}
+          <button type="button" onclick="addKoMatch(${jsArg(tid)}, ${jsArg(bid)})" class="w-full py-2 rounded-lg bg-neutral-900 border border-dashed border-amber-700/70 text-amber-300 text-[11px] font-extrabold">➕ Wedstrijd in deze ronde</button>
+          <p class="text-[10px] text-neutral-500">Tik daarna bij de wedstrijd op ✏️ om de teams te kiezen, of laat de app ze invullen volgens de stand.</p>`;
+      openSheet({
+        title: b.type === "poule" ? "📋 Poule" : "🏆 Knock-out ronde",
+        html,
+        onSave: async () => {
+          const name = sv("blName").slice(0, 40) || b.name || (b.type === "poule" ? "Poule" : "Knock-out");
+          const upd = { name };
+          if (b.type === "poule") {
+            const sel = [...document.querySelectorAll(".bl-team:checked")].map(x => x.value);
+            const tm = {}; sel.forEach(k => { tm[k] = true; });
+            upd.teams = tm;
+            if (document.getElementById("blGen").checked) {
+              const existing = tourFixtures(t, bid);
+              const keep = existing.filter(f => f.status === "played");
+              const has = (h, a) => keep.some(f => (f.home === h && f.away === a) || (f.home === a && f.away === h));
+              const removes = {};
+              existing.filter(f => f.status !== "played").forEach(f => { removes[`fixtures/${f.id}`] = null; });
+              let order = Math.max(0, ...tourFixtures(t).map(f => Number(f.order) || 0));
+              roundRobin(sel).forEach(([h, a]) => { if (!has(h, a)) removes[`fixtures/${newId("f")}`] = { b: bid, home: h, away: a, status: "planned", order: ++order }; });
+              await statsRef.child("tournaments/" + tid).update(removes).catch(() => {});
+            }
+          }
+          await statsRef.child(`tournaments/${tid}/blocks/${bid}`).update(upd).catch(() => {});
+          closeModal("jkSheet"); refreshTypeViews();
+        },
+        deleteLabel: "🗑️",
+        onDelete: async () => {
+          if (!(await jkConfirm(`${b.name || "Dit blok"} en de wedstrijden erin verdwijnen.`, { title: "Weghalen?", ok: "Weghalen", danger: true }))) return;
+          const upd = { [`blocks/${bid}`]: null };
+          tourFixtures(t, bid).forEach(f => { upd[`fixtures/${f.id}`] = null; });
+          await statsRef.child("tournaments/" + tid).update(upd).catch(() => {});
+          closeModal("jkSheet"); refreshTypeViews();
+        }
+      });
+    }
+
+    async function addKoMatch(tid, bid) {
+      const t = tourGet(tid);
+      if (!t) return;
+      const n = tourFixtures(t, bid).length + 1;
+      const b = asObj(asObj(t.blocks)[bid]);
+      const fid = newId("k");
+      const order = Math.max(0, ...tourFixtures(t).map(f => Number(f.order) || 0)) + 1;
+      const label = n === 1 && /finale$/i.test(b.name || "") && !/halve|kwart/i.test(b.name || "") ? "Finale" : `${(b.name || "Wedstrijd").replace(/s$/, "")} ${n}`;
+      await statsRef.child(`tournaments/${tid}/fixtures/${fid}`).set({ b: bid, label, status: "planned", order }).catch(() => {});
+      closeModal("jkSheet");
+      setTimeout(() => openTourFxSheet(tid, fid), 250);
+    }
+
+    function openTourFxSheet(tid, fid) {
+      const t = tourGet(tid);
+      const f = t && asObj(asObj(t.fixtures)[fid]);
+      if (!f || !isCoachViewer()) return;
+      const c = tourAsComp(t);
+      const b = asObj(asObj(t.blocks)[f.b]);
+      const isKo = b.type === "ko";
+      const teamOpts = sel => `<option value="">— nog niet bekend —</option>` + Object.keys(asObj(t.teams)).sort((x, y) => teamName(c, x).localeCompare(teamName(c, y)))
+        .map(k => `<option value="${esc(k)}" ${k === sel ? "selected" : ""}>${esc(teamName(c, k))}</option>`).join("");
+      // mogelijke bronnen voor knock-out plekken
+      const srcOpts = cur => {
+        const opts = [`<option value="">— vast team —</option>`];
+        tourBlocks(t).forEach(bb => {
+          if (bb.type === "poule") {
+            const n = Object.keys(asObj(bb.teams)).length || 4;
+            for (let i = 1; i <= Math.min(n, 8); i++) opts.push(`<option value="P:${bb.id}:${i}" ${cur === `P:${bb.id}:${i}` ? "selected" : ""}>${i}e ${esc(bb.name)}</option>`);
+          } else {
+            tourFixtures(t, bb.id).filter(x => x.id !== fid).forEach(x => {
+              ["W", "L"].forEach(w => opts.push(`<option value="${w}:${x.id}" ${cur === `${w}:${x.id}` ? "selected" : ""}>${w === "W" ? "Winnaar" : "Verliezer"} ${esc(x.label || "")}</option>`));
+            });
+          }
+        });
+        return opts.join("");
+      };
+      const hasPen = f.ph !== undefined && f.ph !== null && f.ph !== "";
+      openSheet({
+        title: isKo ? `🏆 ${f.label || "Knock-out"}` : `📋 ${b.name || "Poule"}`,
+        html: `
+          ${isKo ? field("Naam", `<input id="tfLabel" type="text" maxlength="40" value="${esc(f.label || "")}" class="${inputCls}" />`) : ""}
+          <div class="grid grid-cols-2 gap-2">
+            ${field("Thuis (links)", `<select id="tfHome" class="${inputCls}">${teamOpts(f.home)}</select>${isKo ? `<select id="tfHsrc" class="${inputCls} mt-1 text-[11px]">${srcOpts(f.hsrc || "")}</select>` : ""}`)}
+            ${field("Uit (rechts)", `<select id="tfAway" class="${inputCls}">${teamOpts(f.away)}</select>${isKo ? `<select id="tfAsrc" class="${inputCls} mt-1 text-[11px]">${srcOpts(f.asrc || "")}</select>` : ""}`)}
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            ${field("Aftrap", `<input id="tfTime" type="time" value="${esc(f.time || "")}" class="${inputCls}" />`)}
+            ${field("Status", `<select id="tfStatus" onchange="document.getElementById('tfScore').classList.toggle('hidden', this.value !== 'played')" class="${inputCls}">
+              <option value="planned" ${f.status !== "played" && f.status !== "cancelled" ? "selected" : ""}>Gepland</option>
+              <option value="played" ${f.status === "played" ? "selected" : ""}>Gespeeld</option>
+              <option value="cancelled" ${f.status === "cancelled" ? "selected" : ""}>Afgelast</option></select>`)}
+          </div>
+          <div id="tfScore" class="${f.status === "played" ? "" : "hidden"} space-y-2">
+            <div class="grid grid-cols-2 gap-2">
+              ${field("Doelpunten thuis", `<input id="tfHs" type="number" min="0" value="${esc(f.hs ?? "")}" class="${inputCls} text-center" />`)}
+              ${field("Doelpunten uit", `<input id="tfAs" type="number" min="0" value="${esc(f.as ?? "")}" class="${inputCls} text-center" />`)}
+            </div>
+            ${isKo ? `<div class="grid grid-cols-2 gap-2">
+              ${field("Penalty's thuis (bij gelijk)", `<input id="tfPh" type="number" min="0" value="${hasPen ? esc(f.ph) : ""}" class="${inputCls} text-center" />`)}
+              ${field("Penalty's uit", `<input id="tfPa" type="number" min="0" value="${hasPen ? esc(f.pa) : ""}" class="${inputCls} text-center" />`)}
+            </div>` : ""}
+          </div>
+          ${isKo ? `<p class="text-[10px] text-neutral-500">Met de tweede keuze onder een team (bv. "1e Poule A") vult de app het team zelf in met de knop "Knock-out invullen volgens de stand".</p>` : ""}`,
+        onSave: async () => {
+          const home = sv("tfHome"), away = sv("tfAway"), status = sv("tfStatus");
+          if (home && away && home === away) { alert("Kies twee verschillende teams."); return; }
+          const hs = parseInt(sv("tfHs"), 10), as = parseInt(sv("tfAs"), 10);
+          if (status === "played" && (!home || !away || !Number.isFinite(hs) || !Number.isFinite(as))) { alert("Kies beide teams en vul de uitslag in."); return; }
+          const upd = { home: home || null, away: away || null, time: sv("tfTime") || null, status,
+            hs: status === "played" ? hs : null, as: status === "played" ? as : null };
+          if (isKo) {
+            upd.label = sv("tfLabel").slice(0, 40) || f.label || "";
+            upd.hsrc = sv("tfHsrc") || null; upd.asrc = sv("tfAsrc") || null;
+            const ph = parseInt(sv("tfPh"), 10), pa = parseInt(sv("tfPa"), 10);
+            const pens = status === "played" && hs === as && Number.isFinite(ph) && Number.isFinite(pa);
+            upd.ph = pens ? ph : null; upd.pa = pens ? pa : null;
+          }
+          try {
+            await statsRef.child(`tournaments/${tid}/fixtures/${fid}`).update(upd);
+            closeModal("jkSheet"); showToast("✅ Opgeslagen"); refreshTypeViews();
+          } catch (e) { alert("Opslaan is niet gelukt."); }
+        },
+        deleteLabel: "🗑️",
+        onDelete: async () => {
+          if (!(await jkConfirm("Deze wedstrijd verdwijnt uit het toernooi.", { title: "Wedstrijd weghalen?", ok: "Weghalen", danger: true }))) return;
+          await statsRef.child(`tournaments/${tid}/fixtures/${fid}`).remove().catch(() => {});
+          closeModal("jkSheet"); refreshTypeViews();
+        }
+      });
+    }
+
+    async function fillKnockout(tid) {
+      const t = tourGet(tid);
+      if (!t || !isCoachViewer()) return;
+      const open = tourBlocks(t).filter(b => b.type === "poule" && !pouleDone(t, b.id));
+      if (open.length && !(await jkConfirm(`${open.map(b => b.name).join(", ")} ${open.length === 1 ? "is" : "zijn"} nog niet klaar. Toch invullen met de stand van nu?`, { title: "Poule nog bezig", ok: "Toch invullen" }))) return;
+      const upd = {};
+      let n = 0;
+      tourFixtures(t).forEach(f => {
+        if (f.status === "played") return;
+        if (f.hsrc) { const k = resolveSrc(t, f.hsrc); if (k && k !== f.home) { upd[`fixtures/${f.id}/home`] = k; n++; } }
+        if (f.asrc) { const k = resolveSrc(t, f.asrc); if (k && k !== f.away) { upd[`fixtures/${f.id}/away`] = k; n++; } }
+      });
+      if (!n) { alert("Er valt nog niets in te vullen: speel eerst de wedstrijden waar de teams van afhangen."); return; }
+      await statsRef.child("tournaments/" + tid).update(upd).catch(() => {});
+      showToast(`🏆 ${n} ${n === 1 ? "plek" : "plekken"} ingevuld`);
+      refreshTypeViews();
+    }
+
+    // ---------- soort wedstrijd kiezen (Wedstrijd instellingen) ----------
+    function setMatchType(tp) {
+      if (!isControl || !["comp", "friendly", "tour"].includes(tp)) return;
+      const upd = { matchType: tp };
+      if (tp === "comp" && periodCount() !== 4 && !hasMatchStarted()) upd.periodCount = 4;
+      Object.assign(state, upd);
+      matchRef.update(upd);
+      renderMatchTypeBox(); renderUI();
+    }
+
+    function renderMatchTypeBox() {
+      const box = document.getElementById("matchTypeBox");
+      if (!box) return;
+      const tp = state.matchType || "comp";
+      box.querySelectorAll(".mt-btn").forEach(b => {
+        const on = b.dataset.mt === tp;
+        b.className = "mt-btn py-2 rounded-lg border text-[11px] font-extrabold " + (on ? "bg-red-700 text-white border-red-500" : "bg-neutral-800 text-neutral-300 border-neutral-700");
+      });
+      ["comp", "friendly", "tour"].forEach(k => { const el = document.getElementById("mt-" + k); if (el) el.classList.toggle("hidden", k !== tp); });
+      const fs = document.getElementById("mtFriendlySel");
+      if (fs) {
+        const list = friendlyList();
+        fs.innerHTML = `<option value="">— kies oefenwedstrijd —</option>` + list.map(f =>
+          `<option value="${esc(f.id)}" ${f.id === state.friendlyId ? "selected" : ""}>${esc(shortDate(f.date))} · ${f.isHome !== false ? "🏠" : "🚌"} ${esc(f.opp)}${f.status === "played" ? " ✓" : ""}</option>`).join("");
+      }
+      const ts = document.getElementById("mtTourSel");
+      const ms = document.getElementById("mtTourMatchSel");
+      if (ts && ms) {
+        const list = tourList();
+        ts.innerHTML = `<option value="">— kies toernooi —</option>` + list.map(t => `<option value="${esc(t.id)}" ${t.id === state.tourId ? "selected" : ""}>${esc(t.name)} · ${esc(shortDate(t.date))}</option>`).join("");
+        const t = tourGet(state.tourId);
+        if (t) {
+          const c = tourAsComp(t);
+          const ours = tourFixtures(t).filter(f => f.home === t.us || f.away === t.us);
+          const openKo = tourFixtures(t).filter(f => !(f.home === t.us || f.away === t.us) && asObj(asObj(t.blocks)[f.b]).type === "ko" && f.status !== "played");
+          const nm = (k, src) => k ? teamName(c, k) : (srcLabel(t, src) || "?");
+          const opt = f => `<option value="${esc(f.id)}" ${f.id === state.tourFx ? "selected" : ""}>${esc([f.time, f.label || asObj(asObj(t.blocks)[f.b]).name].filter(Boolean).join(" · "))}: ${esc(nm(f.home, f.hsrc))} – ${esc(nm(f.away, f.asrc))}${f.status === "played" ? " ✓" : ""}</option>`;
+          ms.innerHTML = `<option value="">— kies onze wedstrijd —</option>` + ours.map(opt).join("") +
+            (openKo.length ? `<optgroup label="Knock-out (teams nog open)">${openKo.map(opt).join("")}</optgroup>` : "");
+          ms.disabled = false;
+        } else { ms.innerHTML = `<option value="">— eerst een toernooi kiezen —</option>`; ms.disabled = true; }
+      }
+    }
+
+    function pickFriendly(id) {
+      if (!isControl) return;
+      const f = asObj(friendlyData[id]);
+      if (!id || !f.opp) { matchRef.update({ friendlyId: null }); return; }
+      const upd = { matchType: "friendly", friendlyId: id, awayName: f.opp, isHomeMatch: f.isHome !== false, matchDate: f.date || "", matchTime: f.time || "", matchLocation: f.place || "", awayLogo: "", compAwayKey: null };
+      if (!hasMatchStarted()) upd.periodCount = 4;
+      Object.assign(state, upd);
+      matchRef.update(upd);
+      fillSettingsInputs(); renderMatchTypeBox(); renderUI();
+      showToast(`🤝 ${f.opp} klaargezet`);
+    }
+
+    function pickTour(tid) {
+      if (!isControl) return;
+      const upd = { matchType: "tour", tourId: tid || null, tourFx: null };
+      Object.assign(state, { matchType: "tour", tourId: tid || "", tourFx: "" });
+      matchRef.update(upd);
+      renderMatchTypeBox(); renderUI();
+    }
+
+    async function pickTourMatch(fid) {
+      if (!isControl) return;
+      const t = tourGet(state.tourId);
+      const f = t && asObj(asObj(t.fixtures)[fid]);
+      if (!f || !fid) return;
+      let usHome = f.home === t.us, oppK = usHome ? f.away : f.home;
+      if (f.home !== t.us && f.away !== t.us) {
+        // knock-out waar we (nog) niet in staan: ons team op een lege plek zetten
+        if (!f.home || !f.away) {
+          const side = !f.home ? "home" : "away";
+          await statsRef.child(`tournaments/${state.tourId}/fixtures/${fid}/${side}`).set(t.us).catch(() => {});
+          usHome = side === "home"; oppK = usHome ? f.away : f.home;
+        } else { alert("Jonge Kracht speelt niet in deze wedstrijd."); return; }
+      }
+      const c = tourAsComp(t);
+      const upd = {
+        matchType: "tour", tourFx: fid,
+        awayName: oppK ? teamName(c, oppK) : (srcLabel(t, usHome ? f.asrc : f.hsrc) || "Tegenstander"),
+        awayLogo: oppK ? (safeImage(asObj(asObj(t.teams)[oppK]).logo) || "") : "",
+        isHomeMatch: usHome, matchDate: t.date || "", matchTime: f.time || "", matchLocation: t.place || "", compAwayKey: null
+      };
+      if (!hasMatchStarted()) { upd.periodCount = [1, 2, 4].includes(Number(t.pc)) ? Number(t.pc) : 1; upd.quarterDuration = Math.max(1, Math.min(60, Number(t.dur) || 10)); }
+      Object.assign(state, upd);
+      matchRef.update(upd);
+      fillSettingsInputs(); renderMatchTypeBox(); renderUI();
+      showToast(`🏅 ${upd.awayName} klaargezet`);
+    }
+
+    // resultaat van onze wedstrijd in het toernooi / de oefenwedstrijd zetten (bij Eindstand)
+    async function updateTypedFixtureFromMatch(m) {
+      const jk = Number(m.homeScore) || 0, opp = Number(m.awayScore) || 0;
+      if (m.matchType === "friendly" && m.friendlyId) {
+        await statsRef.child("friendlies/" + m.friendlyId).update({ status: "played", gf: jk, ga: opp });
+        return true;
+      }
+      if (m.matchType === "tour" && m.tourId && m.tourFx) {
+        const t = tourGet(m.tourId);
+        const f = t && asObj(asObj(t.fixtures)[m.tourFx]);
+        if (!f) return true;
+        const usHome = f.home === t.us;
+        const upd = { status: "played", hs: usHome ? jk : opp, as: usHome ? opp : jk };
+        const so = asObj(m.shootout);
+        if (jk === opp && (Number(so.home) || Number(so.away))) { upd.ph = usHome ? Number(so.home) || 0 : Number(so.away) || 0; upd.pa = usHome ? Number(so.away) || 0 : Number(so.home) || 0; }
+        await statsRef.child(`tournaments/${m.tourId}/fixtures/${m.tourFx}`).update(upd);
+        return true;
+      }
+      return m.matchType === "friendly" || m.matchType === "tour";
+    }
+
+    function refreshTypeViews() {
+      try { renderMatchTypeBox(); } catch (e) {}
+      try { renderStandingsBadges(); renderLogo("awayLogoContainer", awayLogoNow(), "TEG"); } catch (e) {}
+      try { renderMainView(); } catch (e) {}
+      try { if (!document.getElementById("statsModal").classList.contains("hidden")) renderStats(); } catch (e) {}
+    }
+
+    if (TEAM_CODE) {
+      statsRef.child("friendlies").on("value", snap => { friendlyData = asObj(snap.val()); refreshTypeViews(); });
+      statsRef.child("tournaments").on("value", snap => { tourData = asObj(snap.val()); refreshTypeViews(); });
+    }
+
+
+    // ==============================================
+    // VOLGENDE WEDSTRIJD KLAARZETTEN (uit competitie, oefenwedstrijden en toernooien)
+    // ==============================================
+    function upcomingMatches() {
+      const out = [];
+      const today = todayISO();
+      // competitie (alle fases)
+      [1, 2, 3, 4].forEach(ph => {
+        const c = compFor(ph);
+        if (!c.us) return;
+        Object.entries(asObj(c.fixtures)).forEach(([id, f]) => {
+          if (!f || f.status !== "planned" || (f.home !== c.us && f.away !== c.us)) return;
+          const oppK = f.home === c.us ? f.away : f.home;
+          out.push({ kind: "comp", ph, id, date: f.date || "", time: f.time || "", opp: teamName(c, oppK), oppK, isHome: f.home === c.us,
+            tag: `🏆 Fase ${ph}`, logo: teamLogo(c, oppK) });
+        });
+      });
+      // oefenwedstrijden
+      friendlyList().filter(f => f.status === "planned").forEach(f => out.push({ kind: "friendly", id: f.id, date: f.date || "", time: f.time || "", opp: f.opp, isHome: f.isHome !== false, tag: "🤝 Oefen" }));
+      // toernooien: onze wedstrijden die nog niet gespeeld zijn
+      tourList().forEach(t => {
+        const c = tourAsComp(t);
+        tourFixtures(t).forEach(f => {
+          if (f.status === "played" || f.status === "cancelled") return;
+          const ours = f.home === t.us || f.away === t.us;
+          if (!ours) return;
+          const usHome = f.home === t.us, oppK = usHome ? f.away : f.home;
+          out.push({ kind: "tour", tid: t.id, id: f.id, date: t.date || "", time: f.time || "", isHome: usHome,
+            opp: oppK ? teamName(c, oppK) : (srcLabel(t, usHome ? f.asrc : f.hsrc) || "nog niet bekend"),
+            tag: `🏅 ${t.name}${f.label ? " · " + f.label : ""}`, logo: oppK ? teamLogo(c, oppK) : "" });
+        });
+      });
+      // de wedstrijd die nu al klaarstaat / gespeeld wordt niet nog eens aanbieden
+      const cur = it => (it.kind === "friendly" && state.matchType === "friendly" && state.friendlyId === it.id) ||
+        (it.kind === "tour" && state.matchType === "tour" && state.tourFx === it.id) ||
+        (it.kind === "comp" && (state.matchType || "comp") === "comp" && Number(state.phase) === it.ph && state.matchDate === it.date && oppKeyFor(compFor(it.ph)) === it.oppK);
+      return out.filter(it => !cur(it))
+        .map(it => ({ ...it, past: it.date && it.date < today }))
+        .sort((a, b) => (Number(a.past) - Number(b.past)) || String(a.date + a.time).localeCompare(String(b.date + b.time)));
+    }
+
+    function openNextMatchSheet() {
+      if (!isControl || archiveMode) return;
+      const list = upcomingMatches();
+      const jk = state.homeName || "Jonge Kracht";
+      const row = (it, i) => {
+        const logo = safeImage(it.logo);
+        return `<button type="button" onclick="prepareNextMatch(${i})" class="w-full flex items-center gap-2.5 p-2.5 rounded-xl border text-left ${i === 0 && !it.past ? "bg-emerald-950/60 border-emerald-700/70" : "bg-neutral-900 border-neutral-800"}">
+          <span class="w-9 h-9 shrink-0 rounded-full bg-white flex items-center justify-center overflow-hidden">${logo ? `<img src="${logo}" alt="" class="w-full h-full object-contain p-0.5" />` : `<span class="text-[10px] font-black text-neutral-700">${it.isHome ? "🏠" : "🚌"}</span>`}</span>
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-extrabold truncate">${it.isHome ? `${esc(jk)} – ${esc(it.opp)}` : `${esc(it.opp)} – ${esc(jk)}`}</span>
+            <span class="block text-[10px] text-neutral-400 truncate">${esc(shortDate(it.date))}${it.time ? " · " + esc(it.time) : ""} · ${esc(it.tag)}${it.past ? " · ⚠️ datum voorbij" : ""}</span>
+          </span>
+          ${i === 0 && !it.past ? `<span class="text-[10px] font-black text-emerald-300 shrink-0">VOLGENDE</span>` : `<span class="text-neutral-500 shrink-0">›</span>`}
+        </button>`;
+      };
+      window.__nextList = list;
+      openSheet({
+        title: "⏭️ Volgende wedstrijd",
+        html: `
+          <p class="text-[11px] text-neutral-400 leading-snug">De huidige wedstrijd wordt leeggemaakt (staat al in het seizoen als je op Eindstand hebt gedrukt). Jonge Kracht en de spelers blijven staan.</p>
+          <div class="space-y-1.5">${list.length ? list.slice(0, 12).map(row).join("") : `<p class="text-xs text-neutral-500 text-center py-3 rounded-xl bg-neutral-900 border border-neutral-800">Geen geplande wedstrijden in de kalender.</p>`}</div>
+          <div class="pt-1 space-y-1.5">
+            <span class="block text-[10px] font-extrabold uppercase tracking-wider text-neutral-500">Staat hij er niet bij?</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="nextMatchNew('friendly')" class="py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-xs font-extrabold">🤝 Nieuwe oefen</button>
+              <button type="button" onclick="nextMatchNew('tour')" class="py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-xs font-extrabold">🏅 Nieuw toernooi</button>
+              <button type="button" onclick="nextMatchNew('comp')" class="py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-xs font-extrabold">🏆 Competitie (+)</button>
+              <button type="button" onclick="nextMatchNew('empty')" class="py-2.5 rounded-xl bg-neutral-900 border border-neutral-700 text-xs font-extrabold">✍️ Zelf invullen</button>
+            </div>
+          </div>`,
+        onSave: null
+      });
+    }
+
+    // huidige wedstrijd afsluiten en leegmaken (zelfde als Reset → Alles), met waarschuwing als hij nog bezig is
+    async function clearForNextMatch() {
+      const busy = hasMatchStarted() && state.period !== "EINDSTAND";
+      if (busy && !(await jkConfirm("De huidige wedstrijd is nog niet afgelopen (geen Eindstand). Als je doorgaat wordt hij leeggemaakt zonder in het seizoen te komen.", { icon: "⚠️", title: "Wedstrijd nog bezig", ok: "Toch doorgaan", danger: true }))) return false;
+      doReset("all");
+      return true;
+    }
+
+    // tenue en logo van de vorige keer tegen dezelfde tegenstander
+    function rememberedOpponent(name) {
+      const n = teamNorm(name);
+      if (!n) return {};
+      const hit = statsMatches().find(m => teamNorm(m.opponent) === n && m.match && (m.match.awayKit || m.match.awayLogo));
+      if (!hit) return {};
+      const out = {};
+      if (hit.match.awayKit) out.awayKit = sanitizeKit(hit.match.awayKit, DEFAULT_AWAY_KIT);
+      if (safeImage(hit.match.awayLogo)) out.awayLogo = safeImage(hit.match.awayLogo);
+      return out;
+    }
+
+    async function prepareNextMatch(i) {
+      const it = (window.__nextList || [])[i];
+      if (!it) return;
+      closeModal("jkSheet");
+      if (!(await clearForNextMatch())) return;
+      await new Promise(r => setTimeout(r, 150));
+      if (!statsMatches().length) { try { await loadStats(); } catch (e) {} }
+      const mem = rememberedOpponent(it.opp);
+      if (it.kind === "friendly") {
+        pickFriendly(it.id);
+        if (Object.keys(mem).length) { Object.assign(state, mem); matchRef.update(mem); }
+      } else if (it.kind === "tour") {
+        pickTour(it.tid);
+        await pickTourMatch(it.id);
+        if (mem.awayKit) { state.awayKit = mem.awayKit; matchRef.update({ awayKit: mem.awayKit }); }
+      } else {
+        const upd = { matchType: "comp", phase: it.ph, compAwayKey: it.oppK, awayName: it.opp, isHomeMatch: it.isHome,
+          matchDate: it.date || "", matchTime: it.time || "", matchLocation: "", periodCount: 4, friendlyId: null, tourFx: null, ...mem };
+        Object.assign(state, upd);
+        matchRef.update(upd);
+        fillSettingsInputs(); renderUI();
+      }
+      setMainView("settings");
+      showToast(`⏭️ Klaar: ${it.isHome ? (state.homeName || "Jonge Kracht") + " – " + it.opp : it.opp + " – " + (state.homeName || "Jonge Kracht")}`);
+      setTimeout(async () => {
+        const ok = await jkConfirm(`Tegenstander, datum en tijd staan klaar${mem.awayKit ? " (tenue van de vorige keer)" : ""}. Controleer de kleuren en wie er vandaag niet is. Wil je nu de opstelling van het begin klaarzetten?`,
+          { icon: "✅", title: "Volgende wedstrijd klaar", ok: "Opstelling klaarzetten", cancel: "Later", safe: true });
+        if (ok) { switchLineupQuarter("1E KWART"); openModal("lineupModal"); }
+      }, 700);
+    }
+
+    async function nextMatchNew(kind) {
+      closeModal("jkSheet");
+      if (!(await clearForNextMatch())) return;
+      await new Promise(r => setTimeout(r, 150));
+      if (kind === "friendly") { setMatchType("friendly"); setMainView("settings"); openFriendlySheet("", true); }
+      else if (kind === "tour") { setMatchType("tour"); setMainView("settings"); openTourSheet(""); }
+      else if (kind === "comp") {
+        setMatchType("comp"); setMainView("settings");
+        const ph = Number(state.phase) || 3;
+        if (Object.keys(compTeams(compFor(ph))).length) openFixtureModal(ph, ""); else openTeamsModal(ph);
+      } else { setMatchType("comp"); setMainView("settings"); showToast("✍️ Vul de nieuwe tegenstander in"); setTimeout(() => { try { document.getElementById("awayInput").focus(); } catch (e) {} }, 400); }
     }
 
     // Competitie live volgen (voor scorebord en stand)
